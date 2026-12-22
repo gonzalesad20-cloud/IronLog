@@ -1,0 +1,70 @@
+const X=[];
+const NOW=new Date(),DAY=[NOW.getFullYear(),String(NOW.getMonth()+1).padStart(2,'0'),String(NOW.getDate()).padStart(2,'0')].join('-');
+const KEY='ironlog-'+DAY;let S=null,L={};
+try{L=JSON.parse(localStorage.getItem('ironlog-last'))||{}}catch(e){}
+
+let LOW=false,NAME='';
+
+let PR=null;try{PR=JSON.parse(localStorage.getItem('ironlog-prof'))}catch(e){}
+const P=PR||{goal:'both',gear:'gym',exp:'some'};
+const EX=Object.fromEntries(DB.exercises.map(e=>[e.name,e])),isCardio=n=>!!EX[n]&&EX[n].pattern=='cardio';
+let PL=null,NEXT='';
+try{PL=JSON.parse(localStorage.getItem(KEY+'-plan'));const old=JSON.parse(localStorage.getItem(KEY));
+// A session started before the database: keep its logged sets in history and make a new plan
+if(!PL&&old&&old.some(s=>s.sets.length)){const h=JSON.parse(localStorage.getItem('ironlog-hist'));if(h&&h[DAY]){h[DAY].extra={...h[DAY].ex};localStorage.setItem('ironlog-hist',JSON.stringify(h))}['','-p','-swap'].forEach(k=>localStorage.removeItem(KEY+k))}}catch(e){}
+if(!PL){let h={};try{h=JSON.parse(localStorage.getItem('ironlog-hist'))||{}}catch(e){}
+const history=Object.entries(h).map(([date,v])=>({date,workout:v.done?v.workout||(v.plan=='L'?'Lower A':'Upper A'):'',exercises:Object.keys(v.ex)}));
+PL=getWorkout(DB,{goal:P.goal,equipment:P.gear,level:P.exp=='new'?1:2,history,date:DAY});try{localStorage.setItem(KEY+'-plan',JSON.stringify(PL))}catch(e){}}
+X.splice(0,X.length,...PL.exercises.map(e=>{const a=e.reps[0],b=e.reps[1]||a;return[e.name,e.sets,a+'–'+b,Math.round((a+b)/2)]}));NAME=PL.workout;LOW=NAME.startsWith('Lower')
+const split=SPLIT[P.goal=='both'?'muscle':P.goal];NEXT=split[(split.indexOf(NAME)+1)%split.length];
+
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S)S=X.map(x=>({sets:[],w:'',r:x[3],rir:2}));
+if(S.length!=X.length)S=X.map(x=>({sets:[],w:'',r:x[3],rir:2}));
+
+
+const CUE=[];
+const BW=/push-up|band|side-lying/i,HELP='Assisted pull-up';
+function coach(i){const s=S[i],t=s.sets[s.sets.length-1],nm=X[i][0];if(!t||(t.n&&t.n!=nm)||isCardio(nm))return '';const[lo,hi]=X[i][2].split('–').map(Number);if(+t.r<lo||+t.rir<1)return nm==HELP?'That was hard. Add 5 lb of help.':BW.test(nm)||!+t.w?'That was hard. Aim for fewer reps or an easier version.':'That was hard. Drop 5 lb.';if(+t.rir>=3||(+t.r>=hi&&+t.rir>=2))return nm==HELP?'Too easy. Use 5 lb less help.':BW.test(nm)||!+t.w?'Too easy. Do more reps next set.':'Too easy. Add 5 lb.';return 'Good. Keep it the same.'}
+function warm(i){const w=+S[i].w;if(i>1||S[i].sets.length||/push-up|band|bodyweight/i.test(X[i][0]))return '';const f=p=>w?Math.round(w*p/5)*5+' lb':Math.round(p*100)+'% of your weight';const L=i?[[6,.6]]:[[8,.5],[3,.75]];return `<details open><summary>Warm up first</summary>${L.map(([r,q])=>`<p>${r} easy reps: ${f(q)}</p>`).join('')}<p>Don’t log these.</p></details>`}
+
+
+X.forEach((x,i)=>{if(S[i].w===''&&L[x[0]])S[i].w=L[x[0]].w});
+let p=0,end=0,dur=1,hurt={},sure=0;
+try{p=+localStorage.getItem(KEY+'-p')||0}catch(e){}
+const $=q=>document.querySelector(q),save=()=>{X.forEach((x,i)=>{const s=S[i];const m=s.sets.filter(t=>!t.n||t.n==x[0]);if(m.length)L[x[0]]={day:DAY,w:s.w,t:m.map(t=>(t.w||0)+' × '+t.r).join(', ')}});try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-p',p);localStorage.setItem('ironlog-last',JSON.stringify(L));}catch(e){}};
+const total=X.reduce((a,x)=>a+x[1],0);
+
+const M=[];
+
+{CUE.splice(0,CUE.length,...X.map(x=>EX[x[0]].cue));M.splice(0,M.length,...X.map(x=>[EX[x[0]].muscle,'']))}
+function step(i,k,l){return `<div class="row"><span>${l}</span><div class="step"><button data-a="${i},${k},-1" aria-label="Less ${l}">−</button><input inputmode="decimal" data-i="${i}" data-k="${k}" aria-label="${l}" placeholder="0" value="${S[i][k]}"><button data-a="${i},${k},1" aria-label="More ${l}">+</button></div></div>`}
+function draw(){const n=S.reduce((a,s)=>a+s.sets.length,0),N=X.length;
+$('#bar').innerHTML=X.map((x,j)=>`<i class="${S[j].sets.length>=x[1]?'on':''}"></i>`).join('');
+let v,nx;
+if(p==0){v=`<p>${NOW.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h1>${NAME}</h1><p>${N} exercises, ${total} sets</p>${[['Warm up',[]],['1. Main lifts',[0,1]],['2. Then',X.map((x,j)=>j).slice(2)]].map(([t,g])=>`<section class="ex" style="padding:10px 14px;margin:10px 0 0"><b>${t}</b>${g.length?g.map(j=>`<div style="display:flex;justify-content:space-between;gap:12px;padding-top:6px"><span>${X[j][0]}</span><span style="white-space:nowrap;color:var(--dim)">${isCardio(X[j][0])?X[j][3]+' min':X[j][1]+' × '+X[j][2]}</span></div>`).join(''):'<p>5 minute walk or bike</p>'}</section>`).join('')}${n?`<button id="reset">${sure?'Tap again to erase today':'Start today over'}</button>`:''}`;nx='Start workout'}
+else if(p>N){v=`<h1>All done</h1><p>You did ${n} of ${total} sets. Next workout: ${NEXT}.</p>`+X.map((x,j)=>`<div class="row"><span>${x[0]}</span><span>${S[j].sets.map(t=>(t.w||0)+'×'+t.r).join(', ')||'skipped'}</span></div>`).join('')+'<button class="main" id="copy">Copy results</button><textarea id="out" hidden rows="9" style="width:100%"></textarea>'}
+else{const i=p-1,x=X[i],s=S[i],full=s.sets.length>=x[1],last=s.sets[s.sets.length-1];
+v=`<p>Exercise ${p} of ${N}</p><h1>${x[0]}</h1><p>${isCardio(x[0])?X[i][3]+' minutes, steady pace':x[1]+' sets of '+x[2]+(EX[x[0]]&&EX[x[0]].unit=='seconds'?' seconds':' reps')}</p>${L[x[0]]&&L[x[0]].day!=DAY?`<p>Last time: ${L[x[0]].t}</p>`:!s.w&&!s.sets.length&&!isCardio(x[0])?'<p>Pick a weight you could lift a few more times than asked.</p>':''}<p style="margin-top:8px"><b>Muscles worked:</b> ${M[i][0]}${M[i][1]?', plus some '+M[i][1].toLowerCase():''}.</p>
+<details><summary>How to do it</summary><p>${CUE[i]}</p><p><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' proper form')}">Watch videos on YouTube</a></p></details>${warm(i)}
+${last?`<p role="status"><b>Coach:</b> Set ${s.sets.length} saved${isCardio(x[0])?', '+last.r+' min':', '+(last.w||0)+' lb × '+last.r}. ${full?'Done. Go to the next one.':coach(i)}</p>`:''}
+${hurt[i]?'<p role="alert"><b>Stop.</b> Skip this one today. If the pain is sharp, swells or doesn’t go away, see a doctor.</p>':full?'':isCardio(x[0])?step(i,'r','Minutes done')+`<button class="main" data-l="${i},2">Done</button>`:step(i,'w',x[0]==HELP?'Help (lb)':'Weight (lb)')+step(i,'r',EX[x[0]]&&EX[x[0]].unit=='seconds'?'Seconds held':'Reps done')+`<p style="margin:8px 0">After set ${s.sets.length+1}, tap how many more reps you could do.</p><div class="four">${[0,1,2,3].map(k=>`<button data-l="${i},${k}">${k==3?'3+':k}</button>`).join('')}</div><button data-h="${i}">Something hurts</button>`}
+${s.sets.length?`<button data-u="${i}">Undo last set</button>`:''}`;nx=p==N?'Finish workout':full?'Next exercise':'Skip for now'}
+$('#view').innerHTML=v;
+$('#nav').innerHTML=(p?'<button class="back" data-go="-1">Back</button>':'')+(nx?`<button class="main" data-go="1">${nx}</button>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.go){p+=+d.go;end=0;$('#view').scrollTop=0}
+else if(d.a){const[i,k,v]=d.a.split(',');S[i][k]=Math.max(0,(+S[i][k]||0)+v*(k=='w'?5:1))}
+else if(d.l){const[i,k]=d.l.split(',').map(Number),s=S[i];s.rir=k;s.sets.push({w:s.w,r:s.r,rir:k});const c=coach(i);if(+s.w){const v=c.includes('Drop')||c.includes('less help')?-5:c.includes('Add')?5:0;s.w=Math.max(0,+s.w+v)}dur=PL.exercises[i].restSeconds*1000;end=s.sets.length<X[i][1]||i<X.length-1?Date.now()+dur:0}
+else if(d.h){hurt[d.h]=1;end=0}
+else if(d.u){S[d.u].sets.pop();end=0}
+else if(b.id=='skip')rested();
+else if(b.id=='copy'){const t='IronLog '+DAY+' (lb)\n'+X.map((x,j)=>x[0]+': '+(S[j].sets.map(s=>(s.w||0)+'x'+s.r).join(', ')||'skipped')).join('\n'),o=$('#out');o.value=t;o.hidden=false;o.select();navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>b.textContent='Copied').catch(()=>{});return}
+else if(b.id=='reset'){if(sure){S.forEach((s,i)=>{s.sets=[];s.r=X[i][3];});hurt={};sure=0}else sure=1}
+save();draw();tick()});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.k){S[d.i][d.k]=e.target.value.replace(/[^\d.]/g,'');save()}});
+function rested(){end=0;const i=p-1;if(X[i]&&S[i].sets.length>=X[i][1]){p++;$('#view').scrollTop=0}}
+function tick(){if(end&&Date.now()>=end){rested();save();draw()}const o=$('#rest');o.classList.toggle('on',!!end);if(!end)return;const t=Math.ceil((end-Date.now())/1000),i=p-1;
+$('#clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('#ring').style.strokeDashoffset=565.5*(1-Math.max(0,end-Date.now())/dur);
+$('#after').textContent=X[i]?(S[i].sets.length<X[i][1]?'Next: set '+(S[i].sets.length+1)+' of '+X[i][0]:'Next: '+X[p][0]):''}
+setInterval(tick,500);draw();
