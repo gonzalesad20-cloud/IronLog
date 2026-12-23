@@ -37,7 +37,8 @@ label{display:flex;gap:10px;align-items:center;min-height:48px}
 /* layout fixes */
 #view>*,#view>div>*{flex-shrink:0}
 .f select,.f input{display:block;width:100%;min-height:48px;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-#view h1+button,#view h1~p+button.main{margin:4px 0 10px}
+#view h1+button,#view h1~p+button.main{margin:4px 0 10px!important}
+#view #ac,#view #jl{display:inline-block;width:calc(50% - 4px);margin:8px 2px 0!important;vertical-align:top;line-height:1.2}
 #view>div>.ex,#view>div>p{margin-top:8px}
 #view{padding-bottom:12px}
 nav{border-top:1px solid var(--line);align-items:center}

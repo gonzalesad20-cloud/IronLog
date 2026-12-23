@@ -25,7 +25,22 @@ if(S.length!=X.length)S=X.map(x=>({sets:[],w:'',r:x[3],rir:2}));
 
 const CUE=[];
 const BW=/push-up|band|side-lying/i,HELP='Assisted pull-up';
-function coach(i){const s=S[i],t=s.sets[s.sets.length-1],nm=X[i][0];if(!t||(t.n&&t.n!=nm)||isCardio(nm))return '';const[lo,hi]=X[i][2].split('–').map(Number);if(+t.r<lo||+t.rir<1)return nm==HELP?'That was hard. Add 5 lb of help.':BW.test(nm)||!+t.w?'That was hard. Aim for fewer reps or an easier version.':'That was hard. Drop 5 lb.';if(+t.rir>=3||(+t.r>=hi&&+t.rir>=2))return nm==HELP?'Too easy. Use 5 lb less help.':BW.test(nm)||!+t.w?'Too easy. Do more reps next set.':'Too easy. Add 5 lb.';return 'Good. Keep it the same.'}
+// Equipment: barbells store the total; dumbbells store the weight of one
+const BARBELL=/^(Barbell|Bench press|Incline barbell|Overhead barbell|Romanian|Deadlift|Trap bar|Smith)/,isDB=n=>/dumbbell|goblet|hammer curl|split squat|step-up|reverse lunge/i.test(n),oneDB=n=>/goblet|one-arm|overhead dumbbell|pullover|dumbbell leg curl/i.test(n);
+const ISO=/curl|lateral|triceps|pushdown|extension|fly|face pull|pec deck/i;
+const stepFor=n=>isDB(n)&&ISO.test(n)?2.5:5;
+// Smallest sensible jump: bigger for heavy leg and calf lifts, smaller for arm and shoulder isolation
+const inc=n=>/calf|leg press|hack|deadlift|squat|hip thrust/i.test(n)&&!isDB(n)?10:stepFor(n);
+const barFor=n=>{let b={};try{b=JSON.parse(localStorage.getItem('ironlog-bars'))||{}}catch(e){}return b[n]??(/^Smith/.test(n)?25:/^Trap/.test(n)?60:45)};
+function weightRows(i){const n=X[i][0];if(!BARBELL.test(n))return step(i,'w',n==HELP?'Help (lb)':isDB(n)&&P.gear!='band'?(oneDB(n)?'Dumbbell weight (lb)':'Each dumbbell (lb)'):'Weight (lb)');
+const b=barFor(n);if(S[i].w==='')S[i].w=b;
+return `<div class="row"><span>Bar (lb)</span><select data-bar="${i}" aria-label="Bar weight" style="min-height:44px;min-width:88px;font:inherit;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)">${[0,15,20,25,35,45,60].map(v=>`<option${v==b?' selected':''}>${v}</option>`).join('')}</select></div><div class="row"><span>Plates, each side</span><div class="step"><button data-a="${i},w,-1" aria-label="Less plate">−</button><input inputmode="decimal" data-side="${i}" aria-label="Plates on each side" value="${Math.max(0,(S[i].w-b)/2)}"><button data-a="${i},w,1" aria-label="More plate">+</button></div></div><p id="total">Total: ${S[i].w} lb</p>`}
+document.addEventListener('input',e=>{const i=e.target.dataset.side;if(i===undefined)return;S[i].w=barFor(X[i][0])+2*(parseFloat(e.target.value)||0);$('#total').textContent='Total: '+S[i].w+' lb';save()});
+document.addEventListener('change',e=>{const i=e.target.dataset.bar;if(i===undefined)return;const n=X[i][0],side=Math.max(0,(S[i].w-barFor(n))/2);let b={};try{b=JSON.parse(localStorage.getItem('ironlog-bars'))||{}}catch(x){}b[n]=+e.target.value;localStorage.setItem('ironlog-bars',JSON.stringify(b));S[i].w=b[n]+2*side;save();draw()});
+function coach(i){const s=S[i],t=s.sets[s.sets.length-1],nm=X[i][0];if(!t||(t.n&&t.n!=nm)||isCardio(nm))return '';const[lo,hi]=X[i][2].split('–').map(Number),d=inc(nm)+' lb',light=BW.test(nm)||!+t.w;
+if(+t.r<lo||+t.rir<1)return nm==HELP?'That was hard. Add 5 lb of help.':light?'That was hard. Aim for fewer reps or an easier version.':'That was hard. Drop '+d+'.';
+if(+t.r>=hi&&+t.rir>=3)return nm==HELP?'Too easy. Use 5 lb less help.':light?'Too easy. Do more reps next set.':'Way too light. Add '+d+'.';
+return +t.r>=hi?'Good. Hit '+hi+' on every set and the weight goes up next time.':'Good. Keep the weight and add reps.'}
 function warm(i){const w=+S[i].w;if(i>1||S[i].sets.length||/push-up|band|bodyweight/i.test(X[i][0]))return '';const f=p=>w?Math.round(w*p/5)*5+' lb':Math.round(p*100)+'% of your weight';const L=i?[[6,.6]]:[[8,.5],[3,.75]];return `<details open><summary>Warm up first</summary>${L.map(([r,q])=>`<p>${r} easy reps: ${f(q)}</p>`).join('')}<p>Don’t log these.</p></details>`}
 
 
@@ -47,15 +62,15 @@ else if(p>N){v=`<h1>All done</h1><p>You did ${n} of ${total} sets. Next workout:
 else{const i=p-1,x=X[i],s=S[i],full=s.sets.length>=x[1],last=s.sets[s.sets.length-1];
 v=`<p>Exercise ${p} of ${N}</p><h1>${x[0]}</h1><p>${isCardio(x[0])?X[i][3]+' minutes, steady pace':x[1]+' sets of '+x[2]+(EX[x[0]]&&EX[x[0]].unit=='seconds'?' seconds':' reps')}</p>${L[x[0]]&&L[x[0]].day!=DAY?`<p>Last time: ${L[x[0]].t}</p>`:!s.w&&!s.sets.length&&!isCardio(x[0])?'<p>Pick a weight you could lift a few more times than asked.</p>':''}<p style="margin-top:8px"><b>Muscles worked:</b> ${M[i][0]}${M[i][1]?', plus some '+M[i][1].toLowerCase():''}.</p>
 <details><summary>How to do it</summary><p>${CUE[i]}</p><p><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' proper form')}">Watch videos on YouTube</a></p></details>${warm(i)}
-${last?`<p role="status"><b>Coach:</b> Set ${s.sets.length} saved${isCardio(x[0])?', '+last.r+' min':', '+(last.w||0)+' lb × '+last.r}. ${full?'Done. Go to the next one.':coach(i)}</p>`:''}
-${hurt[i]?'<p role="alert"><b>Stop.</b> Skip this one today. If the pain is sharp, swells or doesn’t go away, see a doctor.</p>':full?'':isCardio(x[0])?step(i,'r','Minutes done')+`<button class="main" data-l="${i},2">Done</button>`:step(i,'w',x[0]==HELP?'Help (lb)':'Weight (lb)')+step(i,'r',EX[x[0]]&&EX[x[0]].unit=='seconds'?'Seconds held':'Reps done')+`<p style="margin:8px 0">After set ${s.sets.length+1}, tap how many more reps you could do.</p><div class="four">${[0,1,2,3].map(k=>`<button data-l="${i},${k}">${k==3?'3+':k}</button>`).join('')}</div><button data-h="${i}">Something hurts</button>`}
+${last?`<p role="status"><b>Coach:</b> Set ${s.sets.length} saved${isCardio(x[0])?', '+last.r+' min':', '+(last.w||0)+(isDB(x[0])&&!oneDB(x[0])?' lb each × ':' lb × ')+last.r}. ${full?'Done. Go to the next one.':coach(i)}</p>`:''}
+${hurt[i]?'<p role="alert"><b>Stop.</b> Skip this one today. If the pain is sharp, swells or doesn’t go away, see a doctor.</p>':full?'':isCardio(x[0])?step(i,'r','Minutes done')+`<button class="main" data-l="${i},2">Done</button>`:weightRows(i)+step(i,'r',EX[x[0]]&&EX[x[0]].unit=='seconds'?'Seconds held':'Reps done')+`<p style="margin:8px 0">After set ${s.sets.length+1}, tap how many more reps you could do.</p><div class="four">${[0,1,2,3].map(k=>`<button data-l="${i},${k}">${k==3?'3+':k}</button>`).join('')}</div><button data-h="${i}">Something hurts</button>`}
 ${s.sets.length?`<button data-u="${i}">Undo last set</button>`:''}`;nx=p==N?'Finish workout':full?'Next exercise':'Skip for now'}
 $('#view').innerHTML=v;
 $('#nav').innerHTML=(p?'<button class="back" data-go="-1">Back</button>':'')+(nx?`<button class="main" data-go="1">${nx}</button>`:'')}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.go){p+=+d.go;end=0;$('#view').scrollTop=0}
-else if(d.a){const[i,k,v]=d.a.split(',');S[i][k]=Math.max(0,(+S[i][k]||0)+v*(k=='w'?5:1))}
-else if(d.l){const[i,k]=d.l.split(',').map(Number),s=S[i];s.rir=k;s.sets.push({w:s.w,r:s.r,rir:k});const c=coach(i);if(+s.w){const v=c.includes('Drop')||c.includes('less help')?-5:c.includes('Add')?5:0;s.w=Math.max(0,+s.w+v)}dur=PL.exercises[i].restSeconds*1000;end=s.sets.length<X[i][1]||i<X.length-1?Date.now()+dur:0}
+else if(d.a){const[i,k,v]=d.a.split(',');S[i][k]=Math.max(0,(+S[i][k]||0)+v*(k=='w'?(BARBELL.test(X[i][0])?5:stepFor(X[i][0])):1))}
+else if(d.l){const[i,k]=d.l.split(',').map(Number),s=S[i];s.rir=k;s.sets.push({w:s.w,r:s.r,rir:k});const c=coach(i);if(+s.w){const v=c.includes('Drop')||c.includes('less help')?-inc(X[i][0]):c.includes('Add')?inc(X[i][0]):0;s.w=Math.max(0,+s.w+v)}dur=PL.exercises[i].restSeconds*1000;end=s.sets.length<X[i][1]||i<X.length-1?Date.now()+dur:0}
 else if(d.h){hurt[d.h]=1;end=0}
 else if(d.u){S[d.u].sets.pop();end=0}
 else if(b.id=='skip')rested();
