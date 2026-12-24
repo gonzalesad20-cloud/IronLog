@@ -1,6 +1,6 @@
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let A=rd('ironlog-act',[]),WT=+rd('ironlog-wt',0),SS=rd('ironlog-ss',true),acting=false,amsg='',G={},gone='';
-const PAIRS=X.map((x,i)=>[i,i+1]).filter(([a,b])=>a>1&&a%2==0&&b<X.length&&!isCardio(X[b][0]));
+const PAIRS=pairs();
 const mate=i=>{const q=SS&&PAIRS.find(q=>q.includes(i));return q?q[0]+q[1]-i:-1};
 const dayAt=k=>new Date(Date.parse(DAY)-k*864e5).toISOString().slice(0,10);
 // Approximate MET values (2024 Compendium); easy, moderate, hard
@@ -17,7 +17,7 @@ if(row>=3||week>=5)return ['Rest day suggested',`You trained ${row>=3?row+' days
 if(!LOW&&hard.some(a=>a.type=='Rock climbing'))return ['Easy day suggested','Yesterday’s climb worked your back and grip. Try an easy walk or mobility, or go lighter on pulls.'];
 if(LOW&&hard.some(a=>a.type=='Running'||a.type=='Cycling'))return ['Easy day suggested','Your legs worked hard yesterday. Try an easy walk or mobility, or go lighter today.'];
 if(hard.length&&row>=2)return ['Easy day suggested','Yesterday was hard. Light walking or easy cycling is enough.'];
-return ['Ready to train',NAME+' is next.']}
+return ['Ready to train',title(NAME)+' is next.']}
 const opt=a=>a.map((v,i)=>`<option value="${v[0]}">${v[1]}</option>`).join('');
 const field=(l,h)=>`<label class="f">${l}${h}</label>`;
 const prior=draw;draw=()=>{prior();if(past)return;const v=$('#view'),over=p>X.length;

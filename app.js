@@ -12,12 +12,17 @@ let PL=null,NEXT='';
 try{PL=JSON.parse(localStorage.getItem(KEY+'-plan'));const old=JSON.parse(localStorage.getItem(KEY));
 // A session started before the database: keep its logged sets in history and make a new plan
 if(!PL&&old&&old.some(s=>s.sets.length)){const h=JSON.parse(localStorage.getItem('ironlog-hist'));if(h&&h[DAY]){h[DAY].extra={...h[DAY].ex};localStorage.setItem('ironlog-hist',JSON.stringify(h))}['','-p','-swap'].forEach(k=>localStorage.removeItem(KEY+k))}}catch(e){}
+if(PL&&PL.v!=2){const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o||!o.some(s=>s.sets.length)){PL=null;['','-p','-swap'].forEach(k=>localStorage.removeItem(KEY+k))}}
 if(!PL){let h={};try{h=JSON.parse(localStorage.getItem('ironlog-hist'))||{}}catch(e){}
 const history=Object.entries(h).map(([date,v])=>({date,workout:v.done?v.workout||(v.plan=='L'?'Lower A':'Upper A'):'',exercises:Object.keys(v.ex)}));
 PL=getWorkout(DB,{goal:P.goal,equipment:P.gear,level:P.exp=='new'?1:2,history,date:DAY});try{localStorage.setItem(KEY+'-plan',JSON.stringify(PL))}catch(e){}}
 X.splice(0,X.length,...PL.exercises.map(e=>{const a=e.reps[0],b=e.reps[1]||a;return[e.name,e.sets,a+'–'+b,Math.round((a+b)/2)]}));NAME=PL.workout;LOW=NAME.startsWith('Lower')
 const split=SPLIT[P.goal=='both'?'muscle':P.goal];NEXT=split[(split.indexOf(NAME)+1)%split.length];
 
+// After more than two weeks off: same weights, sets build back over two weeks
+let COMEBACK=0;{let d=[];try{d=Object.keys(JSON.parse(localStorage.getItem('ironlog-hist'))||{}).filter(k=>k<DAY).sort()}catch(e){}
+if(d.length){d.push(DAY);for(let k=d.length-1;k>0;k--)if((Date.parse(d[k])-Date.parse(d[k-1]))/864e5>14){const days=(Date.parse(DAY)-Date.parse(d[k]))/864e5;COMEBACK=days<7?1:days<14?2:0;break}}}
+if(COMEBACK)X.forEach((x,i)=>{if(COMEBACK==1||i>1)x[1]=Math.min(x[1],2)});
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S)S=X.map(x=>({sets:[],w:'',r:x[3],rir:2}));
 if(S.length!=X.length)S=X.map(x=>({sets:[],w:'',r:x[3],rir:2}));
@@ -38,10 +43,21 @@ return `<div class="row"><span>Bar (lb)</span><select data-bar="${i}" aria-label
 document.addEventListener('input',e=>{const i=e.target.dataset.side;if(i===undefined)return;S[i].w=barFor(X[i][0])+2*(parseFloat(e.target.value)||0);$('#total').textContent='Total: '+S[i].w+' lb';save()});
 document.addEventListener('change',e=>{const i=e.target.dataset.bar;if(i===undefined)return;const n=X[i][0],side=Math.max(0,(S[i].w-barFor(n))/2);let b={};try{b=JSON.parse(localStorage.getItem('ironlog-bars'))||{}}catch(x){}b[n]=+e.target.value;localStorage.setItem('ironlog-bars',JSON.stringify(b));S[i].w=b[n]+2*side;save();draw()});
 function coach(i){const s=S[i],t=s.sets[s.sets.length-1],nm=X[i][0];if(!t||(t.n&&t.n!=nm)||isCardio(nm))return '';const[lo,hi]=X[i][2].split('–').map(Number),d=inc(nm)+' lb',light=BW.test(nm)||!+t.w;
-if(+t.r<lo||+t.rir<1)return nm==HELP?'That was hard. Add 5 lb of help.':light?'That was hard. Aim for fewer reps or an easier version.':'That was hard. Drop '+d+'.';
+if(+t.r<lo)return nm==HELP?'That was hard. Add 5 lb of help.':light?'That was hard. Aim for fewer reps or an easier version.':'That was hard. Drop '+d+'.';
 if(+t.r>=hi&&+t.rir>=3)return nm==HELP?'Too easy. Use 5 lb less help.':light?'Too easy. Do more reps next set.':'Way too light. Add '+d+'.';
+if(+t.rir<1)return 'Tough set, but in range. Keep the weight.';
 return +t.r>=hi?'Good. Hit '+hi+' on every set and the weight goes up next time.':'Good. Keep the weight and add reps.'}
-function warm(i){const w=+S[i].w;if(i>1||S[i].sets.length||/push-up|band|bodyweight/i.test(X[i][0]))return '';const f=p=>w?Math.round(w*p/5)*5+' lb':Math.round(p*100)+'% of your weight';const L=i?[[6,.6]]:[[8,.5],[3,.75]];return `<details open><summary>Warm up first</summary>${L.map(([r,q])=>`<p>${r} easy reps: ${f(q)}</p>`).join('')}<p>Don’t log these.</p></details>`}
+// Headings, groups, supersets and warm-up follow today's exercises, including swaps
+function title(n){if(/^Fat/.test(n))return 'Full Body Fat Loss';const area=/^Upper/.test(n)?'Upper Body':/^Lower/.test(n)?'Lower Body':/^Full/.test(n)?'Full Body':n;if(P.goal=='general')return area;return area+' '+(P.goal=='strength'||(P.goal=='both'&&/A$/.test(n))?'Strength':'Hypertrophy')}
+const pat=i=>EX[X[i][0]]?EX[X[i][0]].pattern:'';
+const tier=i=>pat(i)=='cardio'?'Cardio':COMPOUND.includes(pat(i))?(i<2?'Main lifts':'Secondary compounds'):'Accessories';
+const groups=()=>['Main lifts','Secondary compounds','Accessories','Cardio'].map(t=>[t,X.map((x,i)=>i).filter(i=>tier(i)==t)]).filter(g=>g[1].length);
+function pairs(){const a=X.map((x,i)=>i).filter(i=>tier(i)=='Accessories'),out=[];for(let k=0;k+1<a.length;k+=2)if(EX[X[a[k]][0]].muscle!=EX[X[a[k+1]][0]].muscle)out.push([a[k],a[k+1]]);return out}
+const warmList=()=>{const today=X.flatMap((x,i)=>AREAS[pat(i)]||[]);return WARMUPS.filter(w=>w[2].some(a=>today.includes(a))).map(w=>`<p>${w[0]}: ${w[1]}</p>`).join('')};
+function warm(i){if(i>1||S[i].sets.length)return '';const n=X[i][0],w=+S[i].w;let ramp='';
+if(!/push-up|band|bodyweight|assisted|pull-up/i.test(n)&&COMPOUND.includes(pat(i))){const heavy=+X[i][2].split('–')[1]<=6,f=q=>w&&!(BARBELL.test(n)&&w<=barFor(n))?Math.max(BARBELL.test(n)?barFor(n):5,Math.round(w*q/5)*5)+' lb':Math.round(q*100)+'% of your working weight';
+ramp='<p><b>Ramp-up sets</b></p>'+(heavy?[[8,.5],[5,.7],[2,.85]]:[[8,.5],[4,.75]]).map(([r,q])=>`<p>${r} easy reps: ${f(q)}</p>`).join('')+'<p>Don’t log these.</p>'}
+const moves=i?'':warmList();return moves||ramp?`<details open><summary>Warm up first</summary>${moves}${ramp}</details>`:''}
 
 
 X.forEach((x,i)=>{if(S[i].w===''&&L[x[0]])S[i].w=L[x[0]].w});
@@ -57,8 +73,8 @@ function step(i,k,l){return `<div class="row"><span>${l}</span><div class="step"
 function draw(){const n=S.reduce((a,s)=>a+s.sets.length,0),N=X.length;
 $('#bar').innerHTML=X.map((x,j)=>`<i class="${S[j].sets.length>=x[1]?'on':''}"></i>`).join('');
 let v,nx;
-if(p==0){v=`<p>${NOW.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h1>${NAME}</h1><p>${N} exercises, ${total} sets</p>${[['Warm up',[]],['1. Main lifts',[0,1]],['2. Then',X.map((x,j)=>j).slice(2)]].map(([t,g])=>`<section class="ex" style="padding:10px 14px;margin:10px 0 0"><b>${t}</b>${g.length?g.map(j=>`<div style="display:flex;justify-content:space-between;gap:12px;padding-top:6px"><span>${X[j][0]}</span><span style="white-space:nowrap;color:var(--dim)">${isCardio(X[j][0])?X[j][3]+' min':X[j][1]+' × '+X[j][2]}</span></div>`).join(''):'<p>5 minute walk or bike</p>'}</section>`).join('')}${n?`<button id="reset">${sure?'Tap again to erase today':'Start today over'}</button>`:''}`;nx='Start workout'}
-else if(p>N){v=`<h1>All done</h1><p>You did ${n} of ${total} sets. Next workout: ${NEXT}.</p>`+X.map((x,j)=>`<div class="row"><span>${x[0]}</span><span>${S[j].sets.map(t=>(t.w||0)+'×'+t.r).join(', ')||'skipped'}</span></div>`).join('')+'<button class="main" id="copy">Copy results</button><textarea id="out" hidden rows="9" style="width:100%"></textarea>'}
+if(p==0){v=`<p>${NOW.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h1>${title(NAME)}</h1><p>${N} exercises, ${total} sets</p>${[['Warm up',[]],...groups()].map(([t,g])=>`<section class="ex" style="padding:10px 14px;margin:10px 0 0"><b>${t}</b>${g.length?g.map(j=>`<div style="display:flex;justify-content:space-between;gap:12px;padding-top:6px"><span>${X[j][0]}</span><span style="white-space:nowrap;color:var(--dim)">${isCardio(X[j][0])?X[j][3]+' min':X[j][1]+' × '+X[j][2]}</span></div>`).join(''):warmList()}</section>`).join('')}${n?`<button id="reset">${sure?'Tap again to erase today':'Start today over'}</button>`:''}`;nx='Start workout'}
+else if(p>N){v=`<h1>All done</h1><p>You did ${n} of ${total} sets. Next workout: ${title(NEXT)}.</p>`+X.map((x,j)=>`<div class="row"><span>${x[0]}</span><span>${S[j].sets.map(t=>(t.w||0)+'×'+t.r).join(', ')||'skipped'}</span></div>`).join('')+'<button class="main" id="copy">Copy results</button><textarea id="out" hidden rows="9" style="width:100%"></textarea>'}
 else{const i=p-1,x=X[i],s=S[i],full=s.sets.length>=x[1],last=s.sets[s.sets.length-1];
 v=`<p>Exercise ${p} of ${N}</p><h1>${x[0]}</h1><p>${isCardio(x[0])?X[i][3]+' minutes, steady pace':x[1]+' sets of '+x[2]+(EX[x[0]]&&EX[x[0]].unit=='seconds'?' seconds':' reps')}</p>${L[x[0]]&&L[x[0]].day!=DAY?`<p>Last time: ${L[x[0]].t}</p>`:!s.w&&!s.sets.length&&!isCardio(x[0])?'<p>Pick a weight you could lift a few more times than asked.</p>':''}<p style="margin-top:8px"><b>Muscles worked:</b> ${M[i][0]}${M[i][1]?', plus some '+M[i][1].toLowerCase():''}.</p>
 <details><summary>How to do it</summary><p>${CUE[i]}</p><p><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' proper form')}">Watch videos on YouTube</a></p></details>${warm(i)}

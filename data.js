@@ -39,23 +39,34 @@ function getWorkout(db, {goal, equipment, level = 1, history = [], date}) {
                              : lastDone(a.name).localeCompare(lastDone(b.name)));
     const e = list[0];
     used.add(e.name);
-    return prescribe(e, goal, level, main);
+    return prescribe(e, goal, level, main, name.endsWith('A'));
   }).filter(Boolean);
+  const ordered = order(exercises);
 
   // Weight loss depends on total weekly activity, so report the target too.
   const weekly = goal === 'weight_loss' ? { cardioMinutes: [150, 300] } : undefined;
-  return { date, workout: name, goal, weekly, exercises };
+  return { date, workout: name, goal, weekly, exercises: ordered, v: 2 };
 }
 
-function prescribe(e, goal, level, main) {
+function prescribe(e, goal, level, main, heavyDay) {
   let [lo, hi] = e.reps, sets = goal === 'general' ? 2 : 3, rest = main ? 120 : 75;
   if (e.pattern === 'cardio') {
     return { name: e.name, sets: 1, reps: [level === 1 ? 20 : 30], unit: e.unit, restSeconds: 60, cue: e.cue };
   }
-  if (main && (goal === 'strength' || goal === 'both') && e.unit === 'reps' && hi <= 10 && COMPOUND.includes(e.pattern)) {
+  if (main && (goal === 'strength' || (goal === 'both' && heavyDay)) && e.unit === 'reps' && (hi <= 10 || (e.pattern === 'h_pull' && hi <= 12)) && COMPOUND.includes(e.pattern)) {
     [lo, hi] = goal === 'strength' ? [3, 6] : [4, 6]; sets = goal === 'strength' ? 4 : 3; rest = 180;
   }
   if (goal === 'weight_loss') { rest = 90; if (e.unit === 'reps') [lo, hi] = [Math.max(lo, 12), Math.max(hi, 15)]; }
   if (level === 1) sets = Math.min(sets, 2);
   return { name: e.name, sets, reps: [lo, hi], unit: e.unit, restSeconds: rest, cue: e.cue };
 }
+
+// Order: main lifts, other compounds, accessories in opposing pairs, cardio
+const OPPOSITE={biceps:'triceps',triceps:'biceps',chest_iso:'rear_delt',rear_delt:'chest_iso',quad_iso:'ham_iso',ham_iso:'quad_iso',calf:'hips',hips:'calf'};
+function order(list){const info=n=>DB.exercises.find(e=>e.name===n),mains=list.slice(0,2).filter(x=>COMPOUND.includes(info(x.name).pattern));
+let comp=list.filter(x=>!mains.includes(x)&&COMPOUND.includes(info(x.name).pattern)),acc=list.filter(x=>!mains.includes(x)&&!comp.includes(x)&&info(x.name).pattern!=='cardio');
+const out=[...mains];while(comp.length){const m=out.length?info(out[out.length-1].name).muscle:'',i=Math.max(0,comp.findIndex(x=>info(x.name).muscle!==m));out.push(...comp.splice(i,1))}
+const pairs=[],single=[];while(acc.length){const a=acc.shift(),i=acc.findIndex(b=>OPPOSITE[info(a.name).pattern]===info(b.name).pattern);if(i<0)single.push(a);else pairs.push(a,...acc.splice(i,1))}
+return [...out,...pairs,...single,...list.filter(x=>info(x.name).pattern==='cardio')]}
+const AREAS={squat:['quads','glutes'],lunge:['quads','glutes'],hinge:['hamstrings','glutes'],quad_iso:['quads'],ham_iso:['hamstrings'],hips:['glutes'],h_push:['chest','shoulders'],incline_push:['chest','shoulders'],chest_iso:['chest'],v_push:['shoulders'],h_pull:['back'],v_pull:['back'],side_delt:['shoulders'],rear_delt:['shoulders','back']};
+const WARMUPS=[['Arm circles','10 each way',['shoulders']],['Band pull-aparts','15',['back','shoulders']],['Scapular push-ups','10',['chest','back']],['Leg swings','10 each leg',['quads','hamstrings','glutes']],['Bodyweight squats','10',['quads','glutes']],['Glute bridges','12',['glutes','hamstrings']]];
