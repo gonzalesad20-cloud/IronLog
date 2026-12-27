@@ -70,7 +70,9 @@ const M=[];
 
 {CUE.splice(0,CUE.length,...X.map(x=>EX[x[0]].cue));M.splice(0,M.length,...X.map(x=>[EX[x[0]].muscle,'']))}
 function step(i,k,l){return `<div class="row"><span>${l}</span><div class="step"><button data-a="${i},${k},-1" aria-label="Less ${l}">−</button><input inputmode="decimal" data-i="${i}" data-k="${k}" aria-label="${l}" placeholder="0" value="${S[i][k]}"><button data-a="${i},${k},1" aria-label="More ${l}">+</button></div></div>`}
-function draw(){const n=S.reduce((a,s)=>a+s.sets.length,0),N=X.length;
+const layers=[];
+function draw(){drawWorkout();layers.forEach(f=>f())}
+function drawWorkout(){const n=S.reduce((a,s)=>a+s.sets.length,0),N=X.length;
 $('#bar').innerHTML=X.map((x,j)=>`<i class="${S[j].sets.length>=x[1]?'on':''}"></i>`).join('');
 let v,nx;
 if(p==0){v=`<p>${NOW.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h1>${title(NAME)}</h1><p>${N} exercises, ${total} sets${PL.minutes?' · about '+PL.minutes+' min':''}</p>${[['Warm up',[]],...groups()].map(([t,g])=>`<section class="ex" style="padding:10px 14px;margin:10px 0 0"><b>${t}</b>${g.length?g.map(j=>`<div style="display:flex;justify-content:space-between;gap:12px;padding-top:6px"><span>${X[j][0]}</span><span style="white-space:nowrap;color:var(--dim)">${isCardio(X[j][0])?X[j][3]+' min':X[j][1]+' × '+X[j][2]}</span></div>`).join(''):warmList()}</section>`).join('')}${n?`<button id="reset">${sure?'Tap again to erase today':'Start today over'}</button>`:''}`;nx='Start workout'}
