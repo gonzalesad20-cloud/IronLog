@@ -26,7 +26,14 @@ if(past||acting)return;
 if(home&&!dash)v.firstElementChild.insertAdjacentHTML('beforeend',btn('jl','Just log a workout',1));
 else if(dash)v.insertAdjacentHTML('beforeend',btn('prof','Change goal and equipment',1));
 else if(p&&WHYW[p-1]&&!S[p-1].sets.length){const h=v.querySelector('h1');if(h)h.insertAdjacentHTML('afterend',`<p><b>${WHYW[p-1]}</b></p>`)}
-if(home&&!dash&&P.goal=='weight_loss')v.firstElementChild.insertAdjacentHTML('beforeend','<p>Weekly goal: 150–300 cardio minutes.</p>');});
+if(home&&!dash&&P.goal=='weight_loss')v.firstElementChild.insertAdjacentHTML('beforeend',weightCard());});
+// Weight-loss guidance: ACSM 2024 consensus statement and CDC. No calorie or diet numbers here; those are personal.
+function weightCard(){const week=d=>{const k=(Date.parse(DAY)-Date.parse(d))/864e5;return k>=0&&k<7};
+// Moderate minutes count once, hard minutes twice, easy ones not at all
+let min=A.filter(a=>week(a.date)).reduce((t,a)=>t+(a.effort==3?2:a.effort==2?1:0)*a.min,0);
+Object.keys(H).filter(week).forEach(d=>Object.entries(H[d].ex).forEach(([n,s])=>{if(isCardio(n))min+=s.reduce((t,x)=>t+x[1],0)}));
+return card('Cardio this week',`<p><b>${min} of 150 minutes</b></p><p>${min<150?'Build up slowly. Brisk walks count.':'Goal hit. Up to 300 can help more.'}</p>`)
++'<details style="text-align:left"><summary>Weight loss basics</summary><p>Aim to lose 5–10% of your weight.</p><p>Slow is good: about 1–2 lb a week.</p><p>Food matters most. Activity adds to it.</p><p>Lift at least 2 days a week.</p><p>Sleep 7 or more hours and manage stress.</p><p>Health condition, pregnancy or medicines? Check with a doctor first.</p><p>For a food plan, see a doctor or dietitian.</p></details>'}
 function logText(){const rows=[];for(const l of jtext.split('\n').map(t=>t.trim()).filter(Boolean)){
 const m=l.match(/^(.*?[A-Za-z)])[\s:]+(?:([\d.]+)\s*(?:lbs?)?\s*[x×@]\s*)?(\d+(?:[\s,]+\d+)*)$/i);if(!m)return 'Check this line: '+l;
 const all=[...NAMES,...LEGS],n=all.find(a=>a.toLowerCase()==m[1].toLowerCase())||m[1];
@@ -40,7 +47,7 @@ save();record();return ''}
 document.addEventListener('change',e=>{const i=e.target.dataset.own;if(i===undefined)return;ans.own=[...(ans.own||P.own||Array(7).fill('Rest'))];ans.own[i]=e.target.value});
 document.addEventListener('input',e=>{if(e.target.id=='jt')jtext=e.target.value});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-const finishSetup=()=>{wr('ironlog-prof',ans);if(!S.some(s=>s.sets.length)){['','-swap','-plan','-p'].forEach(k=>localStorage.removeItem(KEY+k))}location.reload()};
+const finishSetup=()=>{wr('ironlog-prof',ans);localStorage.removeItem('ironlog-lineup');if(!S.some(s=>s.sets.length)){['','-swap','-plan','-p'].forEach(k=>localStorage.removeItem(KEY+k))}location.reload()};
 if(d.q){ans[d.q]=d.v;if(++step_==Q.length){step_=-1;if(ans.days=='own'){building=true;jmsg=''}else{finishSetup();return}}}
 else if(b.id=='ownsave'){ans.own=ans.own||P.own||Array(7).fill('Rest');if(ans.own.every(x=>x=='Rest'))jmsg='Pick at least one training day.';else{finishSetup();return}}
 else if(b.id=='prof'){dash=false;step_=0;ans={}}else if(b.id=='jl'){jl=true;jmsg=''}else if(b.id=='jx')jl=false;

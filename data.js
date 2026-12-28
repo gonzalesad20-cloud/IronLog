@@ -35,7 +35,7 @@ function splitFor(type, days, own) { return schedule(type, days, own).names; }
 const ALIAS={'Upper A':'Push Focus','Lower A':'Legs A','Upper B':'Pull Focus','Lower B':'Legs B','Full Body C':'Pull Focus'};
 const renamed=(n,split)=>split.includes(n)?n:ALIAS[n]||n;
 
-function getWorkout(db, {goal, equipment, level = 1, history = [], date, days = '4', own}) {
+function getWorkout(db, {goal, equipment, level = 1, history = [], date, days = '4', own, novice = false, lineup = {}}) {
   const type = goal === 'both' ? 'muscle' : goal;
   const split = splitFor(type, days, own);
   const starter = (days === '2' || days === '3') && (type === 'muscle' || type === 'strength');
@@ -50,7 +50,11 @@ function getWorkout(db, {goal, equipment, level = 1, history = [], date, days = 
   // A volume round covers every workout for a body region before its strength round starts
   const region = n => /^Legs/.test(n) ? 'legs' : 'upper';
   const count = past.filter(h => split.includes(renamed(h.workout, split)) && region(renamed(h.workout, split)) === region(name)).length;
-  const phase = goal === 'both' ? (Math.floor(count / split.filter(n => region(n) === region(name)).length) % 2 ? 'strength' : 'volume') : undefined;
+  const phase = goal === 'both' ? (!novice && Math.floor(count / split.filter(n => region(n) === region(name)).length) % 2 ? 'strength' : 'volume') : undefined;
+  // New lifters never go below 8 reps, whatever the goal or phase
+  const floor = p => { if (novice && p.unit === 'reps') { p.reps = [Math.max(p.reps[0], 8), Math.max(p.reps[1] || p.reps[0], 12)]; p.restSeconds = Math.min(p.restSeconds, 120); } return p; };
+  // Keep the same exercises each time a workout comes round
+  const prev = [...past].reverse().find(h => renamed(h.workout, split) === name), slots = [];
   const used = new Set();
   const lastDone = n => past.reduce((d, h) => h.exercises.includes(n) ? h.date : d, '');
 
@@ -65,20 +69,21 @@ function getWorkout(db, {goal, equipment, level = 1, history = [], date, days = 
     if (!list.length) list = pool(pattern, 2);
     if (!list.length) return null;
     const main = i < 2 && type !== 'weight_loss';
-    // Main lifts stay the same so you can progress; everything else rotates.
+    // First time through: main lifts favor the most recent choice, the rest the least recent.
     list.sort((a, b) => main ? lastDone(b.name).localeCompare(lastDone(a.name))
                              : lastDone(a.name).localeCompare(lastDone(b.name)));
-    const e = list[0];
+    const e = list.find(x => x.name === (lineup[name] || [])[i]) || list.find(x => prev && prev.exercises.includes(x.name)) || list[0];
+    slots[i] = e.name;
     used.add(e.name);
     const p = prescribe(e, goal, level, main);
     if (phase) applyPhase(p, e, phase);
     if (!main && p.restSeconds > 120) p.restSeconds = 120;
-    if (goal === 'weight_loss') { if (e.pattern === 'cardio') p.reps = [20]; else p.restSeconds = 75; }
+    if (goal === 'weight_loss') { if (e.pattern === 'cardio') p.reps = [novice ? Math.min(20, 10 + 5 * Math.floor(past.filter(h => h.workout).length / 4)) : 20]; else p.restSeconds = 75; }
     // Small muscles get little work from compounds, so they get extra sets
     if (level === 2 && (type === 'muscle' || type === 'strength')) p.sets = main ? 4 : { side_delt: 4, rear_delt: 4, biceps: 4, calf: 5 }[e.pattern] || p.sets;
     if (starter && e.pattern !== 'core') p.sets = 3;
     if (days === '2' && COMPOUND.includes(e.pattern)) p.sets = 3;
-    return p;
+    return floor(p);
   }).filter(Boolean);
   // Work that didn't fit last time in this body region goes first in line today
   const info = n => DB.exercises.find(e => e.name === n);
@@ -88,14 +93,14 @@ function getWorkout(db, {goal, equipment, level = 1, history = [], date, days = 
     if (!e || !e.equipment.includes(equipment)) continue;
     const match = exercises.find(x => info(x.name).pattern === e.pattern);
     if (match) match.sets = Math.min(5, match.sets + c.sets);
-    else { const p = prescribe(e, goal, level, false); if (phase) applyPhase(p, e, phase); p.sets = c.sets; p.carried = true; exercises.push(p); }
+    else { const p = prescribe(e, goal, level, false); if (phase) applyPhase(p, e, phase); p.sets = c.sets; p.carried = true; exercises.push(floor(p)); }
   }
   const { kept, spill, minutes } = fit(order(exercises));
   const ordered = kept;
 
   // Weight loss depends on total weekly activity, so report the target too.
   const weekly = goal === 'weight_loss' ? { cardioMinutes: [150, 300] } : undefined;
-  return { date, workout: name, goal, weekly, exercises: ordered, v: 8, next, phase, spill, minutes };
+  return { date, workout: name, goal, weekly, exercises: ordered, v: 11, next, phase, spill, minutes, slots };
 }
 
 function prescribe(e, goal, level, main, heavyDay) {
@@ -106,7 +111,7 @@ function prescribe(e, goal, level, main, heavyDay) {
   if (main && goal === 'strength' && e.unit === 'reps' && (hi <= 10 || (e.pattern === 'h_pull' && hi <= 12)) && COMPOUND.includes(e.pattern)) {
     [lo, hi] = goal === 'strength' ? [3, 6] : [4, 6]; sets = goal === 'strength' ? 4 : 3; rest = 180;
   }
-  if (goal === 'weight_loss') { rest = 90; if (e.unit === 'reps') [lo, hi] = [Math.max(lo, 12), Math.max(hi, 15)]; }
+  if (goal === 'weight_loss') rest = 90;
   if (level === 1) sets = Math.min(sets, 2);
   return { name: e.name, sets, reps: [lo, hi], unit: e.unit, restSeconds: rest, cue: e.cue };
 }
