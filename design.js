@@ -32,14 +32,6 @@ h.previousElementSibling&&(h.previousElementSibling.textContent=full?'All sets d
 document.addEventListener('input',e=>{const d=e.target.dataset,b=$('.big'),i=p-1;if(!b||(d.k===undefined&&d.side===undefined))return;const n=X[i][0],weighted=!BW.test(n)||+S[i].w>0;b.textContent=weighted?+S[i].w||0:+S[i].r||0;if(weighted)$('.cap').textContent=caption(n,+S[i].w||0)});
 draw();
 
-// Coverage score: how much of each muscle's weekly set target was logged. Extra sets past the target add nothing.
-function coverage(week){const t={Chest:0,Back:0,Quads:0,Hamstrings:0,Glutes:0,'Side delts':0,'Rear delts':0,Biceps:0,Triceps:0,Calves:0};
-week.forEach(d=>Object.entries(H[d].ex).forEach(([n,s])=>{const e=EX[n];if(e)Object.entries(e.c||CONTRIB[e.pattern]||{}).forEach(([m,f])=>{if(m in t)t[m]+=f*s.length})}));
-const goal=P.exp=='new'?4:['2','3'].includes(P.days)?6:10,r=Object.entries(t).map(([m,v])=>[m,Math.min(1,v/goal),v]);
-return{score:Math.round(r.reduce((a,x)=>a+x[1],0)/r.length*100),gaps:r.filter(x=>x[1]<1).sort((a,b)=>a[1]-b[1]),goal}}
-function scoreCard(week){if(!week.length)return '';const c=coverage(week),g=c.gaps[0];
-return card('Muscle coverage',`<p style="font-size:40px;font-weight:700;color:var(--ink)">${c.score}<small style="font-size:16px"> / 100</small></p><p>${g?'Needs work: '+g[0].toLowerCase():'Every muscle hit its target.'}</p><details><summary>How it’s scored</summary><p>Aim: ${c.goal} sets per muscle in 7 days. Helper muscles count half. It builds up through the week.</p>${c.gaps.map(([m,,v])=>line(m,v+' of '+c.goal+' sets')).join('')}</details>`)}
-
 // Dashboard: the win first, detail behind a tap, settings at the bottom
 function dashboard(){const ago=d=>(Date.parse(DAY)-Date.parse(d))/864e5,days=Object.keys(H).sort(),week=days.filter(d=>ago(d)>=0&&ago(d)<7);
 const lifts=[...new Set(days.flatMap(d=>Object.keys(H[d].ex)))].filter(n=>!isCardio(n)).map(n=>({n,s:shown(n)})).sort((a,b)=>b.s[b.s.length-1].d.localeCompare(a.s[a.s.length-1].d)||b.s.length-a.s.length);
@@ -53,7 +45,7 @@ const row=d=>`<details><summary>${nice(d)} · ${Object.keys(H[d].ex).length} exe
 const map=progress().match(/<svg viewBox="0 0 240 250"[\s\S]*?<\/svg>/)[0];
 return `<h1>${esc(win)}</h1><p id="sync">${note}</p>`+card('This week',`<p><b>${week.length} of ${goal} workouts</b></p>`)
 +(lifts.length?card('Getting stronger',lifts.slice(0,3).map(trend).join('')+(lifts.length>3?`<details><summary>See all</summary>${lifts.slice(3).map(trend).join('')}</details>`:'')):'')
-+scoreCard(week)+card('Muscles this week',map+`<details><summary>Sets per muscle</summary>${weekly(week)}</details>`)
++card('Muscles this week',map+`<details><summary>Sets per muscle</summary>${weekly(week)}</details>`)
 +(hist.length?card('History',hist.slice(0,3).map(row).join('')+(hist.length>3?`<details><summary>See all</summary>${hist.slice(3).map(row).join('')}</details>`:'')):'')}
 layers.push(()=>{if(!dash||past||acting||jl||building||step_>=0)return;const v=$('#view'),keepers=['#wt','#bk','#rs','#prof'].map(q=>v.querySelector(q)).filter(Boolean).map(e=>e.closest('label')||e);
 const acts=[...v.querySelectorAll('#ac,.ex')].filter(e=>e.id=='ac'||e.textContent.startsWith('Recent activities'));

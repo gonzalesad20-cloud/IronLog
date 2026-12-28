@@ -1,9 +1,5 @@
 let dash=false,H={},col=null,timer;
 try{H=JSON.parse(localStorage.getItem('ironlog-hist'))||{}}catch(e){}
-// An early version added this sample workout to every user. Ask before removing it: for one person it is real.
-const SEED_DAY='2026-12-19',SEED={plan:'L',done:true,ex:{'Leg press':[[170,15],[170,15],[170,15]],'Smith squat':[[135,12],[135,10]],'Seated leg curl':[[70,15],[70,15],[70,15]],'Leg extension':[[70,12],[70,15]],'Smith calf raise':[[105,15],[105,12],[105,12]],'Banded hip abduction':[[0,15]]}};
-const seeded=()=>!!H[SEED_DAY]&&JSON.stringify(H[SEED_DAY].ex)==JSON.stringify(SEED.ex);
-function dropSeed(){delete H[SEED_DAY];keep();Object.keys(L).forEach(n=>{if(L[n].day==SEED_DAY)delete L[n]});try{localStorage.setItem('ironlog-last',JSON.stringify(L))}catch(e){}return col?col.doc(SEED_DAY).delete().catch(()=>{}):Promise.resolve()}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const keep=()=>{try{localStorage.setItem('ironlog-hist',JSON.stringify(H))}catch(e){}};
 function record(clear){const ex={};X.forEach((x,i)=>{S[i].sets.forEach(t=>(ex[t.n||x[0]]=ex[t.n||x[0]]||[]).push([+t.w||0,+t.r||0,t.rir??2]))});
@@ -57,9 +53,6 @@ function finish(){const t=H[DAY],best=t?Object.entries(t.ex).filter(([n,s])=>{co
 return `<div style="text-align:center;padding-top:20px"><div style="width:80px;height:80px;border-radius:50%;background:var(--blue);color:var(--on);font-size:44px;line-height:80px;margin:auto">✓</div><h1>${t?'Done for today':'Workout ended'}</h1><p>${title(NAME)}, ${nice(DAY)}</p></div>`+tiles([['Sets done',(t?count(DAY):0)+' of '+total],['Exercises done',t?Object.keys(t.ex).length:0]])
 +(best.length?card('New bests today',best.map(([n])=>line(esc(n),'▲')).join('')):'')+(t?progress([DAY]).match(/<svg viewBox="0 0 240 250"[\s\S]*?<\/svg>/)[0].replace('max-width:340px','max-width:270px'):'')+`<p style="text-align:center;margin-top:10px">Next up: ${title(NEXT)}. Rest well.</p>`}
 let home=true;
-document.addEventListener('click',e=>{const id=e.target.id;if(id!='seedkeep'&&id!='seeddrop')return;localStorage.setItem('ironlog-seed',id=='seeddrop'?'removed':'kept');
-if(id=='seedkeep'){draw();return}
-dropSeed().then(()=>{if(!S.some(s=>s.sets.length))['-plan','','-p','-swap'].forEach(k=>localStorage.removeItem(KEY+k));location.reload()})});
 layers.push(()=>{const over=p>X.length;$('#view').style.cssText=(home||over)&&!dash?'flex:1;display:flex;flex-direction:column':'';$('#bar').hidden=home||dash||over;if(home||dash||over)$('#rest').hidden=true;else $('#rest').hidden=false;
 if(dash){$('#view').innerHTML=progress();$('#nav').innerHTML=btn('back','Back')}
 else if(home){const cy=typeof cycle=='function'?cycle():null,rest=!!cy&&cy.rest,h=new Date().getHours(),done=S.reduce((a,s)=>a+s.sets.length,0),C=2*Math.PI*88;
@@ -67,8 +60,6 @@ $('#view').innerHTML=`<div style="margin:auto 0;text-align:center"><p>${NOW.toLo
 else if(over){$('#view').innerHTML='<div style="margin:auto 0">'+finish()+'</div>';$('#nav').innerHTML=btn('dash','See dashboard',1)+btn('home','Done')}
 else{const list=p?[p-1]:[];const h1=$('#view h1');if(h1)h1.insertAdjacentHTML('afterend',list.filter(i=>S[i].sets.length<X[i][1]).map(i=>picking==i?card('Instead of '+X[i][0],[PLAN[i],...(ALT[PLAN[i]]||[])].filter(n=>n!=X[i][0]).map(n=>`<button class="main" data-s="${i}" data-n="${n}">${n}</button>`).join('')):btn('', 'Swap '+(p?'this exercise':X[i][0]),1).replace('id=""',`data-pick="${i}"`)).join(''));
 if(!p)$('#nav').insertAdjacentHTML('afterbegin','<button class="back" id="home">Home</button>')}});
-layers.push(()=>{if(!home||dash||!seeded())return;const a=localStorage.getItem('ironlog-seed');if(a=='removed'){dropSeed();return}if(a)return;
-$('#view').firstElementChild.insertAdjacentHTML('beforeend',card('Did you train on Dec 19?','<p>A leg workout may have been added by mistake.</p>'+btn('seedkeep','Yes, keep it',1)+btn('seeddrop','No, remove it',1)))});
 layers.push(()=>{if(home||dash||past||!p||p>X.length)return;const i=p-1,h=$('#view h1');if(h&&X[i][0]!=PLAN[i]&&(PL.slots||[]).includes(PLAN[i]))$('#view').insertAdjacentHTML('beforeend',btn('','Use this from now on',1).replace('id=""',`data-forever="${i}"`))});
 document.addEventListener('click',e=>{const i=e.target.dataset.forever;if(i===undefined)return;let l={};try{l=JSON.parse(localStorage.getItem('ironlog-lineup'))||{}}catch(x){}const k=PL.slots.indexOf(PLAN[i]);(l[NAME]=l[NAME]||[...PL.slots])[k]=X[i][0];localStorage.setItem('ironlog-lineup',JSON.stringify(l));e.target.textContent='Saved for next time';e.target.disabled=true});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id=='copy')return;const d=b.dataset;if(b.id=='dash')dash=true;else if(b.id=='back')dash=false;else if(b.id=='home')home=true;else if(b.id=='plan'){home=false;p=0}else if(b.id=='go'){home=false;if(!p)p=1}
