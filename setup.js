@@ -59,12 +59,17 @@ const starts=()=>Object.values(H).filter(d=>/^Starter/.test(d.workout||'')&&d.do
 layers.push(()=>{if(past||acting||jl||building||step_>=0||dash)return;const v=$('#view'),prof=rd('ironlog-prof',{}),done=Object.values(H).filter(d=>d.done).length,add=h=>v.firstElementChild&&v.firstElementChild.insertAdjacentHTML('beforeend',h);
 if(home){if(prof.safe=='yes')v.firstElementChild.insertAdjacentHTML('afterbegin',card('Check with a doctor first','<p>Get the OK before you train.</p>'+btn('cleared','I’m cleared',1)));
 if(!SHORT&&X.length>3&&!S.some(s=>s.sets.length))add(btn('short','Short on time? Do 3 lifts',1));
-if(P.exp=='new'&&starts()>=Math.max(12,+rd('ironlog-grad',0)))add(card('Ready for more?','<p>You’ve built the habit.</p>'+btn('grad','Try the full plan')+btn('wait','Not yet',1)))}
+if(P.exp=='new'&&starts()>=Math.max(12,+rd('ironlog-grad',0)))add(card('Ready for more?',`<p>You’ve built the habit.</p>`+btn('grad',P.stage=='build'?'Try the full plan':'Add a few moves')+btn('wait','Not yet',1)))}
 else if(p>X.length){if(P.exp=='new'){if(done>0&&done<=3&&rd('ironlog-asked','')!=DAY)add(card('How was that?',btn('easy','Easy',1)+btn('right','Just right',1)+btn('much','Too much',1)));if(P.goal!='weight_loss')add('<p style="text-align:center">Optional: walk for 10 minutes.</p>')}}});
 document.addEventListener('click',e=>{const id=e.target.id,prof=rd('ironlog-prof',{}),redo=()=>{if(!S.some(s=>s.sets.length))['-plan','','-p','-swap','-short'].forEach(k=>localStorage.removeItem(KEY+k));location.reload()};
 if(id=='cleared'){wr('ironlog-prof',{...prof,safe:'cleared'});draw()}
 else if(id=='short'){localStorage.setItem(KEY+'-short','1');['','-p'].forEach(k=>localStorage.removeItem(KEY+k));location.reload()}
 else if(id=='easy'||id=='right'||id=='much'){localStorage.setItem('ironlog-feel',id=='much'?'less':'');wr('ironlog-asked',DAY);draw()}
-else if(id=='grad'){wr('ironlog-prof',{...prof,exp:'some'});localStorage.removeItem('ironlog-lineup');redo()}
+else if(id=='grad'){if(prof.stage=='build'){const{stage,...rest}=prof;wr('ironlog-prof',{...rest,exp:'some'})}else{wr('ironlog-prof',{...prof,stage:'build'});wr('ironlog-grad',starts()+12)}localStorage.removeItem('ironlog-lineup');redo()}
 else if(id=='wait'){wr('ironlog-grad',starts()+6);draw()}});
+draw();
+layers.push(()=>{if(dash&&!past&&!acting&&!jl&&!building&&step_<0&&!(P.exp=='new'&&P.days!='own')){const box=[...$('#view').querySelectorAll('details')].pop();if(box)box.insertAdjacentHTML('beforeend',btn('mix','Try new exercises',1))}});
+document.addEventListener('click',e=>{if(e.target.id!='mix')return;const used=rd('ironlog-lineup',{}),next={};
+Object.entries(used).forEach(([w,list])=>next[w]=list.map((n,i)=>{const a=EX[n];if(!a||i<2||FAV.includes(n))return n;const o=DB.exercises.filter(b=>b.pattern==a.pattern&&b.name!=n&&!list.includes(b.name)&&b.equipment.includes(P.gear)&&b.level<=(P.days=='2'||P.days=='3'?1:2)&&b.pattern!='cardio');return o.length?o[Math.floor(Math.random()*o.length)].name:n}));
+wr('ironlog-lineup',next);if(!S.some(s=>s.sets.length))['-plan','','-p','-swap'].forEach(k=>localStorage.removeItem(KEY+k));e.target.textContent='Done. New moves next workout.';e.target.disabled=true});
 draw();

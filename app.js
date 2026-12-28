@@ -8,15 +8,16 @@ let LOW=false,NAME='';
 let PR=null;try{PR=JSON.parse(localStorage.getItem('ironlog-prof'))}catch(e){}
 const P=PR||{goal:'both',gear:'gym',exp:'new'};
 const EX=Object.fromEntries(DB.exercises.map(e=>[e.name,e])),isCardio=n=>!!EX[n]&&EX[n].pattern=='cardio';
+let FAV=[];try{FAV=JSON.parse(localStorage.getItem('ironlog-fav'))||[]}catch(e){}
 let PL=null,NEXT='';
 try{PL=JSON.parse(localStorage.getItem(KEY+'-plan'));const old=JSON.parse(localStorage.getItem(KEY));
 // A session started before the database: keep its logged sets in history and make a new plan
 if(!PL&&old&&old.some(s=>s.sets.length)){const h=JSON.parse(localStorage.getItem('ironlog-hist'));if(h&&h[DAY]){h[DAY].extra={...h[DAY].ex};localStorage.setItem('ironlog-hist',JSON.stringify(h))}['','-p','-swap'].forEach(k=>localStorage.removeItem(KEY+k))}}catch(e){}
-if(PL&&PL.v!=13){const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o||!o.some(s=>s.sets.length)){PL=null;['','-p','-swap'].forEach(k=>localStorage.removeItem(KEY+k))}}
+if(PL&&PL.v!=14){const o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o||!o.some(s=>s.sets.length)){PL=null;['','-p','-swap'].forEach(k=>localStorage.removeItem(KEY+k))}}
 if(!PL){let h={};try{h=JSON.parse(localStorage.getItem('ironlog-hist'))||{}}catch(e){}
 const history=Object.entries(h).map(([date,v])=>({date,workout:v.done?v.workout||(v.plan=='L'?'Lower A':'Upper A'):'',exercises:Object.keys(v.ex),spill:v.spill}));
 let lineup={};try{lineup=JSON.parse(localStorage.getItem('ironlog-lineup'))||{}}catch(e){}
-PL=getWorkout(DB,{novice:P.exp=='new',lineup,goal:P.goal,equipment:P.gear,level:P.exp=='new'||P.days=='2'||P.days=='3'?1:2,history,date:DAY,days:P.days,own:P.own});try{lineup[PL.workout]=PL.slots;localStorage.setItem('ironlog-lineup',JSON.stringify(lineup));localStorage.setItem(KEY+'-plan',JSON.stringify(PL))}catch(e){}}
+PL=getWorkout(DB,{novice:P.exp=='new',stage:P.stage,fav:FAV,lineup,goal:P.goal,equipment:P.gear,level:P.exp=='new'||P.days=='2'||P.days=='3'?1:2,history,date:DAY,days:P.days,own:P.own});try{lineup[PL.workout]=PL.slots;localStorage.setItem('ironlog-lineup',JSON.stringify(lineup));localStorage.setItem(KEY+'-plan',JSON.stringify(PL))}catch(e){}}
 const LESS=P.exp=='new'&&localStorage.getItem('ironlog-feel')=='less',SHORT=!!localStorage.getItem(KEY+'-short');
 X.splice(0,X.length,...(SHORT?PL.exercises.slice(0,3):PL.exercises).map(e=>{const a=e.reps[0],b=e.reps[1]||a;return[e.name,LESS&&e.unit!='minutes'?Math.max(1,e.sets-1):e.sets,a+'–'+b,Math.round((a+b)/2)]}));NAME=PL.workout;LOW=/^(Lower|Legs)/.test(NAME)
 NEXT=(PL&&PL.next)||'';
@@ -85,7 +86,7 @@ if(p==0){v=`<p>${NOW.toLocaleDateString('en-US',{weekday:'long',month:'long',day
 else if(p>N){v=`<h1>Done for today</h1><p>${n} of ${total} sets. Next: ${title(NEXT)}.</p>`+X.map((x,j)=>`<div class="row"><span>${x[0]}</span><span>${S[j].sets.map(t=>(t.w||0)+'×'+t.r).join(', ')||'skipped'}</span></div>`).join('')+'<button class="main" id="copy">Copy results</button><textarea id="out" hidden rows="9" style="width:100%"></textarea>'}
 else{const i=p-1,x=X[i],s=S[i],full=s.sets.length>=x[1],last=s.sets[s.sets.length-1];
 v=`<p>Exercise ${p} of ${N}</p><h1>${x[0]}</h1><p>${isCardio(x[0])?X[i][3]+' minutes, steady pace':x[1]+' sets of '+x[2]+(EX[x[0]]&&EX[x[0]].unit=='seconds'?' seconds':' reps. Leave 2–3 in the tank')}</p>${L[x[0]]&&L[x[0]].day!=DAY?`<p>Last time: ${L[x[0]].t}</p>`:!s.w&&!s.sets.length&&!isCardio(x[0])?'<p>Start light. You can go up.</p>':''}<p style="margin-top:8px"><b>Works:</b> ${M[i][0].toLowerCase()}</p>
-<details><summary>How to do it</summary><p>${CUE[i]}</p><p><a target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(x[0]+' proper form')}">Watch videos on YouTube</a></p></details>${warm(i)}
+<details><summary>How to do it</summary><p>${CUE[i]}</p><p><a target="_blank" rel="noopener" href="${VIDEOS[x[0]]||'https://www.youtube.com/results?search_query='+encodeURIComponent(x[0]+' proper form')}">${VIDEOS[x[0]]?'Watch how to do it':'Search YouTube'}</a></p></details>${warm(i)}
 ${last?`<p role="status"><b>Coach:</b> Set ${s.sets.length} saved${isCardio(x[0])?', '+last.r+' min':', '+(last.w||0)+(isDB(x[0])&&!oneDB(x[0])?' lb each × ':' lb × ')+last.r}. ${full?'All sets done.':coach(i)}</p>${!full&&+last.w&&+s.w==+last.w&&nudge(i)==(x[0]==HELP?1:-1)?`<button class="main" data-use="${i},${Math.max(0,+last.w+nudge(i)*inc(x[0]))}">Use ${Math.max(0,+last.w+nudge(i)*inc(x[0]))} lb</button>`:''}`:''}
 ${!hurt[i]&&HURT[x[0]]&&!full?`<p role="alert">This hurt last time. Still sore? Swap it.</p><button data-ok="${i}">No, it feels fine</button>`:''}
 ${hurt[i]?'<p role="alert"><b>Stop this one.</b> Sharp pain or swelling? See a doctor. Chest pain, fainting or unusual breathlessness? Stop and call emergency services.</p>':full?'':isCardio(x[0])?step(i,'r','Minutes done')+`<button class="main" data-l="${i},2">Done</button>`:weightRows(i)+step(i,'r',EX[x[0]]&&EX[x[0]].unit=='seconds'?'Seconds held':'Reps done')+`<p class="ask" style="margin:8px 0">${EX[x[0]].unit=='seconds'?'How did that feel?':'How many more could you have done?'}</p><div class="four">${(EX[x[0]].unit=='seconds'?[[3,'Easy'],[2,'Solid'],[0,'Hard']]:[[0,0],[1,1],[2,2],[3,'3+']]).map(([k,t])=>`<button data-l="${i},${k}">${t}</button>`).join('')}</div><button data-h="${i}">Something hurts</button>`}

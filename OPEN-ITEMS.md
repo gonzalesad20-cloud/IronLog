@@ -2,18 +2,25 @@
 
 The one list of open action items. Add new ones here. When one is done, remove it and note it in `CHANGELOG.md`.
 
-Last updated: December 28, 2026
+Checked against `main` at commit cfcdea4 (December 28, 2026). No pull requests exist.
 
 ## Now
 - [ ] Back up app data, then upload the files in `IronLog-fixes.zip` in one commit.
 - [ ] Test on a real iPhone: install, offline use, a full workout, backup and restore.
 
+## Built, waiting for upload
+These are still open on `main` until the upload.
+- [ ] Favorite exercises, "Try new exercises" and 11 new moves.
+- [ ] Shorter new-lifter weight-loss session (about 42 minutes, was up to 61).
+- [ ] A build stage between Starter and the full plan.
+- [ ] Direct arm work on 2–3 day plans, and arm and calf work on weight-loss plans.
+
 ## Workouts
-- [ ] Shorten the new-lifter weight-loss session. It can reach 61 minutes; the plan was 35–45.
-- [ ] Add a stage between Starter and the full plan. On 3 days it jumps to 9 exercises and about 60 minutes.
-- [ ] Regular 2-day plan: no direct rear delts, biceps or triceps. Hamstrings, side delts and calves are low.
-- [ ] Regular 3-day plan: no direct biceps or triceps. Calves are low.
-- [ ] Regular weight-loss plan: no direct delts, arms or calves. Chest and hamstrings are low.
+These remain after the upload.
+- [ ] Side and rear delts are low on 2–3 day plans. Calves are low on 2 days.
+- [ ] Chest, hamstrings and delts are low on weight-loss plans.
+- [ ] Regular 3-day plan: no direct rear delt work in the simulation.
+- [ ] Weight-loss build stage: no direct side or rear delt work.
 
 Starter plan gaps (delts, arms, calves) are expected. Keep new lifters' sessions short.
 
@@ -22,10 +29,9 @@ Starter plan gaps (delts, arms, calves) are expected. Keep new lifters' sessions
 - [ ] Decide whether weight-loss users should see calories burned. On hold.
 
 ## Later
+- [ ] Pick and approve form videos, then add the links to `VIDEOS` in `data.js`.
 - [ ] Weight trend over time.
 - [ ] Online sync outside claude.ai.
-- [ ] Favorite exercises and more variety.
-- [ ] Vetted form videos in place of YouTube searches.
 - [ ] AI-built workouts from your last session.
 
 ## Working rule

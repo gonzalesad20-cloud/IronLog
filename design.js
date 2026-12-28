@@ -47,7 +47,7 @@ return `<h1>${esc(win)}</h1><p id="sync">${note}</p>`+card('This week',`<p><b>${
 +(lifts.length?card('Getting stronger',lifts.slice(0,3).map(trend).join('')+(lifts.length>3?`<details><summary>See all</summary>${lifts.slice(3).map(trend).join('')}</details>`:'')):'')
 +card('Muscles this week',map+`<details><summary>Sets per muscle</summary>${weekly(week)}</details>`)
 +(hist.length?card('History',hist.slice(0,3).map(row).join('')+(hist.length>3?`<details><summary>See all</summary>${hist.slice(3).map(row).join('')}</details>`:'')):'')}
-layers.push(()=>{if(!dash||past||acting||jl||building||step_>=0)return;const v=$('#view'),keepers=['#wt','#bk','#rs','#prof'].map(q=>v.querySelector(q)).filter(Boolean).map(e=>e.closest('label')||e);
+layers.push(()=>{if(!dash||past||acting||jl||building||step_>=0)return;const v=$('#view'),keepers=['#wt','#bk','#rs','#prof','#mix'].map(q=>v.querySelector(q)).filter(Boolean).map(e=>e.closest('label')||e);
 const acts=[...v.querySelectorAll('#ac,.ex')].filter(e=>e.id=='ac'||e.textContent.startsWith('Recent activities'));
 v.innerHTML=dashboard();v.append(...acts);const box=document.createElement('details');box.innerHTML='<summary>Settings</summary>';box.append(...keepers);v.append(box)});
 draw();

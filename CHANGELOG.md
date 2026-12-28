@@ -1,5 +1,11 @@
 # IronLog changelog
 
+## December 28, 2026 (second update)
+- Favorites, "Try new exercises" and 11 new exercises
+- A build stage between Starter and the full plan
+- Arm and calf work added to 2–3 day and weight-loss plans
+- New-lifter weight-loss session is about 42 minutes
+
 ## December 28, 2026
 - Starter plan for new lifters, safety question, "Short on time" and "How was that?"
 - Pain is remembered; swaps can be kept; lighter weights are suggested, not applied
