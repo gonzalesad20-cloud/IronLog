@@ -1,5 +1,11 @@
 # IronLog changelog
 
+## December 28, 2026
+- Starter plan for new lifters, safety question, "Short on time" and "How was that?"
+- Pain is remembered; swaps can be kept; lighter weights are suggested, not applied
+- Plainer wording, new dashboard layout, weight-loss guidance, beginner rep floor
+- Removed the sample workout; workouts keep the same exercises
+
 ## Bug fixes
 **Exercises and coaching**
 - Swapped exercises kept the old rep range (a push-up asked for 4–6 reps). They now get a suitable one.

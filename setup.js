@@ -6,12 +6,12 @@ X.forEach((x,i)=>{const n=x[0],s=S[i];if(s.sets.length||isCardio(n)||BW.test(n)|
 const past=Object.keys(H).filter(d=>d<DAY&&H[d].ex[n]).sort();if(!past.length)return;
 const ph=PL.phase,same=ph?past.filter(d=>(H[d].phase||(avgReps(H[d].ex[n])<=7?'strength':'volume'))==ph).pop():past[past.length-1];
 const sets=H[same||past[past.length-1]].ex[n],top=Math.max(...sets.map(t=>t[0])),hi=+x[2].split('–')[1];if(!top)return;
-if(!same){s.w=Math.round(top*(1+avgReps(sets)/30)/(1+hi/30)/5)*5;WHYW[i]='Starting weight estimated from your other rep range. Adjust if needed.';return}
+if(!same){s.w=Math.round(top*(1+avgReps(sets)/30)/(1+hi/30)/5)*5;WHYW[i]='Our best guess. Change it if needed.';return}
 s.w=sets[sets.length-1][0];
-if(COMEBACK){WHYW[i]='Easing back in: same weight, fewer sets.';return}
+if(COMEBACK){WHYW[i]='Easing back in. Same weight, fewer sets.';return}
 const u=inc(n),goal=hi+(u>top*.1?2:0);
-if(sets.length>=x[1]&&sets.every(t=>t[1]>=goal)&&sets.every(t=>t[0]<top||(t[2]??1)>=1)){s.w=top+u;WHYW[i]=`Up ${u} lb: you hit ${goal}+ reps on every set with effort to spare.`}});
-const Q=[['goal','What is your goal?',[['both','Muscle and strength'],['strength','Strength'],['muscle','Muscle'],['general','General fitness'],['weight_loss','Lose weight']]],['gear','What can you train with?',[['gym','Full gym'],['db','Dumbbells and a bench'],['band','Bands and bodyweight']]],['exp','How much have you lifted?',[['new','New or coming back'],['some','I train regularly']]],['days','How many days a week can you lift?',[['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['own','I have my own split']]],['sex','Are you male or female?',[['m','Male'],['f','Female']]]];
+if(sets.length>=x[1]&&sets.every(t=>t[1]>=goal)&&sets.every(t=>t[0]<top||(t[2]??1)>=1)){s.w=top+u;WHYW[i]=`Up ${u} lb. You earned it.`}});
+const Q=[['goal','What’s your goal?',[['both','Muscle and strength'],['strength','Strength'],['muscle','Muscle'],['general','General fitness'],['weight_loss','Lose weight']]],['gear','What can you use?',[['gym','Full gym'],['db','Dumbbells and a bench'],['band','Bands and bodyweight']]],['exp','Lifted before?',[['new','New, or back after a break'],['some','Yes, I train often']]],['days','How many days a week?',[['2','2'],['3','3'],['4','4'],['5','5'],['6','6'],['own','I have my own split']]],['safe','Heart condition, chest pain, dizziness, or a doctor’s limit on exercise?',[['no','No'],['yes','Yes']]],['sex','Male or female?',[['m','Male'],['f','Female']]]];
 let building=false,step_=PR?-1:0,ans={},jl=false,jmsg='',jtext='';
 layers.push(()=>{const v=$('#view');
 if(building){$('#bar').hidden=true;$('#rest').hidden=true;v.style.cssText='';
@@ -52,4 +52,19 @@ if(d.q){ans[d.q]=d.v;if(++step_==Q.length){step_=-1;if(ans.days=='own'){building
 else if(b.id=='ownsave'){ans.own=ans.own||P.own||Array(7).fill('Rest');if(ans.own.every(x=>x=='Rest'))jmsg='Pick at least one training day.';else{finishSetup();return}}
 else if(b.id=='prof'){dash=false;step_=0;ans={}}else if(b.id=='jl'){jl=true;jmsg=''}else if(b.id=='jx')jl=false;
 else if(b.id=='js'){jmsg=logText();if(!jmsg){jl=false;jtext=''}}else return;draw()});
+draw();
+
+// Starting out: safety, short days, how it felt, and when to move on
+const starts=()=>Object.values(H).filter(d=>/^Starter/.test(d.workout||'')&&d.done).length;
+layers.push(()=>{if(past||acting||jl||building||step_>=0||dash)return;const v=$('#view'),prof=rd('ironlog-prof',{}),done=Object.values(H).filter(d=>d.done).length,add=h=>v.firstElementChild&&v.firstElementChild.insertAdjacentHTML('beforeend',h);
+if(home){if(prof.safe=='yes')v.firstElementChild.insertAdjacentHTML('afterbegin',card('Check with a doctor first','<p>Get the OK before you train.</p>'+btn('cleared','I’m cleared',1)));
+if(!SHORT&&X.length>3&&!S.some(s=>s.sets.length))add(btn('short','Short on time? Do 3 lifts',1));
+if(P.exp=='new'&&starts()>=Math.max(12,+rd('ironlog-grad',0)))add(card('Ready for more?','<p>You’ve built the habit.</p>'+btn('grad','Try the full plan')+btn('wait','Not yet',1)))}
+else if(p>X.length){if(P.exp=='new'){if(done>0&&done<=3&&rd('ironlog-asked','')!=DAY)add(card('How was that?',btn('easy','Easy',1)+btn('right','Just right',1)+btn('much','Too much',1)));if(P.goal!='weight_loss')add('<p style="text-align:center">Optional: walk for 10 minutes.</p>')}}});
+document.addEventListener('click',e=>{const id=e.target.id,prof=rd('ironlog-prof',{}),redo=()=>{if(!S.some(s=>s.sets.length))['-plan','','-p','-swap','-short'].forEach(k=>localStorage.removeItem(KEY+k));location.reload()};
+if(id=='cleared'){wr('ironlog-prof',{...prof,safe:'cleared'});draw()}
+else if(id=='short'){localStorage.setItem(KEY+'-short','1');['','-p'].forEach(k=>localStorage.removeItem(KEY+k));location.reload()}
+else if(id=='easy'||id=='right'||id=='much'){localStorage.setItem('ironlog-feel',id=='much'?'less':'');wr('ironlog-asked',DAY);draw()}
+else if(id=='grad'){wr('ironlog-prof',{...prof,exp:'some'});localStorage.removeItem('ironlog-lineup');redo()}
+else if(id=='wait'){wr('ironlog-grad',starts()+6);draw()}});
 draw();

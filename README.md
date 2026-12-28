@@ -1,42 +1,35 @@
 # IronLog
 
-A strength coach and workout tracker that installs on your iPhone as a web app.
+A strength coach and workout tracker you add to your iPhone Home Screen.
 
 ## What it does
-- Two sessions that alternate: **Upper A** and **Lower B**
-- One exercise per screen, with warm-ups, form tips, muscles worked and a rest timer
-- After each set, say how many more reps you could do; it suggests the next weight (up, same or down by 5 lb)
-- Progress view for every exercise
-- Add past or unlogged workouts with **Add past**
-- Opens offline once it has loaded
+- Builds workouts from your goal, equipment, experience and days per week, or your own split
+- New lifters start with two short full-body workouts and build up
+- Suggests weights, times your rest and remembers what hurt
+- Swap any exercise, for today or for good
+- Dashboard: your latest win, lift trends, muscles worked and history
+- Log walks, runs, rides or past workouts
+- Works offline once loaded
 
 ## Install
-1. Host these files on an HTTPS static host (for example, Netlify connected to this repo; no build command).
-2. Open the link in Safari on your iPhone.
-3. Tap **Share**, then **Add to Home Screen**.
+Host these files on an HTTPS static host. Open the link in Safari, tap **Share**, then **Add to Home Screen**.
 
 ## Your data
-Workouts are stored only in the app on your phone. There is no account or sync, and they are not saved to this repo.
-Clearing browser data or removing the app can erase them, so use **View progress > Save a backup** often.
-To restore, use **Restore a backup** on the same screen.
-
-The hosted link is reachable by anyone who has it, even if this repo is private. Other visitors see only their own data.
+Saved on your phone (online sync only when run inside claude.ai). Back it up from **Dashboard > Settings**.
 
 ## Files
-| File | Purpose |
+| File | What it does |
 |---|---|
-| `index.html` | The whole app |
-| `manifest.webmanifest` | Name and icon for the Home Screen |
-| `sw.js` | Offline support |
-| `icon.png` | App icon |
+| `index.html`, `styles.css` | Page and styling |
+| `data.js` | Exercises and workout builder |
+| `app.js` | Workout screen and coaching |
+| `history.js` | History, progress and swaps |
+| `activity.js` | Activities, rest days and supersets |
+| `extras.js` | Backup, past workouts, offline setup |
+| `setup.js` | Onboarding and starter features |
+| `design.js` | Screen layout and dashboard |
+| `sw.js`, `manifest.webmanifest`, `icon.png`, `inter-tight.woff2` | Offline, install and font |
 
-## Limits
-- Workouts are two fixed plans with simple rules, not generated from your goal or history
-- Weights are in pounds
-- Form videos are YouTube searches, not vetted clips
-- Not yet tested on a physical iPhone
+When you change app files, bump the cache name in `sw.js`.
 
-## Training basis
-Weekly volume and heavy-load targets draw on the American College of Sports Medicine's 2026 resistance training position stand. Warm-ups, rest times, form tips and the 5 lb rule are general coaching practice and have not been checked against studies.
-
-This app is not medical advice. Stop if something hurts.
+Not medical advice. Stop if something hurts.
