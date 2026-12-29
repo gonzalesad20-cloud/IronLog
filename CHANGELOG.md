@@ -1,5 +1,8 @@
 # IronLog changelog
 
+## December 29, 2026
+- Layout from the mobile audit: Today, Progress and Log tabs; a one-job workout screen with a ⋯ menu; warm-up as its own step; one Log screen
+
 ## December 28, 2026 (second update)
 - Favorites, "Try new exercises" and 11 new exercises
 - A build stage between Starter and the full plan

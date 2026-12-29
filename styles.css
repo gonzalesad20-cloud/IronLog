@@ -60,3 +60,33 @@ h1{font-size:36px;line-height:1.15}
 nav .main.quiet{background:var(--card);color:var(--blue);border:1px solid var(--line)}
 .big{font-size:clamp(72px,min(30vw,12vh),136px)}
 #total{display:none}#bar{margin:4px 0 10px}.segs{margin:10px 0}.cap{margin-bottom:10px}.pair>div{padding:8px 16px}.row{padding:4px 0}
+
+/* Layout: one filled button per screen, 44px targets */
+summary{min-height:44px;display:flex;align-items:center;gap:6px}details{padding:2px 14px}
+button.text,nav .main.text{background:none;border:0;color:var(--blue);width:auto;margin:0 auto;min-width:88px;min-height:44px;display:block;font-size:16px;font-weight:600}
+nav .main.text{flex:1}
+.main.quiet{background:var(--card);color:var(--blue);border:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.top h1{font-size:30px}#more,#gear{min-width:44px;font-size:24px}
+.hero-step{display:flex;align-items:center;justify-content:space-between}.hero-step button{width:56px;min-height:56px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:28px}
+.hero-step input.big{flex:1;min-width:0;width:100%;border:0;background:none;color:inherit;font-weight:700;font-size:clamp(56px,11vh,96px);text-align:center}
+.hero-step input.big::placeholder{font-size:28px;color:var(--dim)}
+.cap{margin:0 0 6px}.aim{margin:8px 0;text-align:center;font-weight:600}.ask{text-align:center;font-weight:600}
+.four{gap:0;margin:6px 0}.four button{border-radius:0;border-width:0 1px 0 0;border-color:var(--on)}.four button:first-child{border-radius:12px 0 0 12px}.four button:last-child{border-radius:0 12px 12px 0;border:0}
+#view [data-u],#view [data-ok]{color:var(--blue);display:block;margin:0 auto}
+#view [data-use]{background:var(--card);color:var(--blue);border:1px solid var(--line)}
+.warm{padding:14px 16px;font-size:18px}.warm p{margin:6px 0}
+.toggle{display:flex;margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-shrink:0}.toggle button{flex:1}.toggle button[aria-pressed=true]{background:var(--line);font-weight:700}
+.plan div{padding:9px 0}
+.trend{flex:1 0 auto;padding:10px 14px;margin-top:6px}.trend svg{width:100%}
+.dots{display:flex;justify-content:space-between;margin:10px 0;text-align:center;font-size:13px}.dots i{display:block;width:34px;height:34px;line-height:34px;border-radius:50%;background:var(--line);color:var(--on);font-style:normal}.dots i.on{background:var(--blue)}
+#view.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}
+#tabs{display:flex;border-top:1px solid var(--line);margin-top:6px;flex-shrink:0}#tabs[hidden]{display:none}#tabs button{flex:1;min-height:48px;font-weight:600;color:var(--dim)}#tabs button[aria-current=page]{color:var(--blue)}
+body{padding-bottom:6px}main{flex:1 1 auto}
+#sheet{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.4);display:flex;align-items:flex-end}#sheet[hidden]{display:none}
+#sheet>div{width:100%;max-width:480px;margin:auto auto 0;max-height:80%;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px))}
+#sheet button{display:block;width:100%;text-align:left;margin:0;min-height:48px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font-weight:600}
+#sheet .step button{width:44px}#sheet .ex{background:none}
+#rest{background:color-mix(in srgb,var(--bg) 96%,transparent)}#coach{color:var(--ink);font-weight:600;max-width:300px}
+.top>div,.top>h1{min-width:0;flex:1}.top h1{font-size:26px;overflow-wrap:anywhere}#more,#gear{flex:0 0 44px}
+#view .ex details{margin:0;padding:0}#view .ex .row{padding:2px 0}#view .ex .line,#view .ex summary{min-height:44px}#view .dots{margin:6px 0}
+@media(max-height:700px){#view svg[viewBox="0 0 240 250"]{max-width:116px!important;margin-top:4px!important}.top h1{font-size:22px}.dots i{width:28px;height:28px;line-height:28px}#view .ex{padding-top:8px!important;padding-bottom:6px!important;margin-top:6px}#view .ex .row{gap:8px}#view .ex .row small{line-height:1.1}}

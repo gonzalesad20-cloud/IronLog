@@ -2,9 +2,10 @@
 
 The one list of open action items. Add new ones here. When one is done, remove it and note it in `CHANGELOG.md`.
 
-Checked against `main` at commit cfcdea4 (December 28, 2026). No pull requests exist.
+Checked against `main` at commit cfcdea4 (December 28, 2026), plus the December 29 layout changes waiting for upload.. No pull requests exist.
 
 ## Now
+- [ ] Upload the new layout files to the repo.
 - [ ] Back up app data, then upload the files in `IronLog-fixes.zip` in one commit.
 - [ ] Test on a real iPhone: install, offline use, a full workout, backup and restore.
 
