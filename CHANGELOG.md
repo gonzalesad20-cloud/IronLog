@@ -1,5 +1,9 @@
 # IronLog changelog
 
+## December 31, 2026
+- Wording from the language audit: full-sentence advice, one name for each thing
+- Fixed the clipped circle around today on Progress
+
 ## December 30, 2026
 - Next set on the rest screen, "What changed" after a workout, last time on Today
 - Lift charts on Progress, one lift at a time; chart removed from Today

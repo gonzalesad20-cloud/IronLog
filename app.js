@@ -47,21 +47,21 @@ document.addEventListener('input',e=>{const i=e.target.dataset.side;if(i===undef
 document.addEventListener('change',e=>{const i=e.target.dataset.bar;if(i===undefined)return;const n=X[i][0],side=Math.max(0,(S[i].w-barFor(n))/2);let b={};try{b=JSON.parse(localStorage.getItem('ironlog-bars'))||{}}catch(x){}b[n]=+e.target.value;localStorage.setItem('ironlog-bars',JSON.stringify(b));S[i].w=b[n]+2*side;save();draw()});
 // -1 lower the number, 1 raise it, 0 keep it (for assisted pull-ups the number is help)
 function nudge(i){const s=S[i],t=s.sets[s.sets.length-1],n=X[i][0];if(!t||(t.n&&t.n!=n)||isCardio(n))return 0;const[lo,hi]=X[i][2].split('–').map(Number),d=+t.r<lo?-1:+t.r>=hi&&+t.rir>=3?1:0;return n==HELP?-d:BW.test(n)||!+t.w?0:d}
-function coach(i){const s=S[i],t=s.sets[s.sets.length-1],nm=X[i][0];if(!t||(t.n&&t.n!=nm)||isCardio(nm))return '';const[lo,hi]=X[i][2].split('–').map(Number),d=inc(nm)+' lb',light=BW.test(nm)||!+t.w;
-if(+t.r<lo)return nm==HELP?'Tough one. Add 5 lb of help.':light?'Tough one. Do fewer, or pick an easier move.':'Too heavy. Take off '+d+'.';
-if(+t.r>=hi&&+t.rir>=3)return light?'Easy! Try a few more next set.':'Easy! Hit '+hi+' every set and you move up.';
-if(+t.rir<1)return 'Tough one. Stay here.';
-return +t.r>=hi?'Nice. Do that every set and you move up.':'Nice. Same weight, try one more rep.'}
+function coach(i){const s=S[i],t=s.sets[s.sets.length-1],nm=X[i][0];if(!t||(t.n&&t.n!=nm)||isCardio(nm))return '';const[lo,hi]=X[i][2].split('–').map(Number),d=inc(nm)+' lb',light=BW.test(nm)||!+t.w,u=EX[nm]&&EX[nm].unit=='seconds'?'seconds':'reps';
+if(+t.r<lo)return nm==HELP?'That was hard, so add 5 lb of help.':light?'That was hard. Do fewer '+u+' or swap to an easier exercise.':'That was too heavy, so take off '+d+'.';
+if(+t.r>=hi&&+t.rir>=3)return light?'That was easy, so try a few more '+u+'.':'Get '+hi+' '+u+' on every set and the '+(nm==HELP?'help goes down.':'weight goes up.');
+if(+t.rir<1)return 'That was hard, so stay at this weight.';
+return +t.r>=hi?(light?'Do that on every set.':'Do that on every set and the '+(nm==HELP?'help goes down.':'weight goes up.')):light?'Try for one more '+u.slice(0,-1)+'.':'Keep this weight and try for one more rep.'}
 // Headings, groups, supersets and warm-up follow today's exercises, including swaps
-function title(n){const t=/^Fat/.test(n)?'Full Body Fat Loss':/^(Full|Start)/.test(n)?'Full Body':/^Legs/.test(n)?'Legs':n.replace(/^(Upper|Lower) [AB]$/,'$1 Body');return n==NAME&&PL.phase?t+' · '+(PL.phase=='strength'?'Strength':'Volume'):t}
+function title(n){const t=/^Fat/.test(n)?'Full Body Fat Loss':/^(Full|Start)/.test(n)?'Full Body':/^Legs/.test(n)?'Legs':n.replace(/^(Upper|Lower) [AB]$/,'$1 Body');return n==NAME&&PL.phase?t+' · '+(PL.phase=='strength'?'Heavier':'Higher reps'):t}
 const pat=i=>EX[X[i][0]]?EX[X[i][0]].pattern:'';
-const tier=i=>pat(i)=='cardio'?'Cardio':COMPOUND.includes(pat(i))?(i<2?'Main lifts':'More lifts'):'Extras';
-const groups=()=>['Main lifts','More lifts','Extras','Cardio'].map(t=>[t,X.map((x,i)=>i).filter(i=>tier(i)==t)]).filter(g=>g[1].length);
-function pairs(){const a=X.map((x,i)=>i).filter(i=>tier(i)=='Extras'),out=[];for(let k=0;k+1<a.length;k+=2)if(EX[X[a[k]][0]].muscle!=EX[X[a[k+1]][0]].muscle)out.push([a[k],a[k+1]]);return out}
+const tier=i=>pat(i)=='cardio'?'Cardio':COMPOUND.includes(pat(i))?(i<2?'Main lifts':'Other lifts'):'Smaller lifts';
+const groups=()=>['Main lifts','Other lifts','Smaller lifts','Cardio'].map(t=>[t,X.map((x,i)=>i).filter(i=>tier(i)==t)]).filter(g=>g[1].length);
+function pairs(){const a=X.map((x,i)=>i).filter(i=>tier(i)=='Smaller lifts'),out=[];for(let k=0;k+1<a.length;k+=2)if(EX[X[a[k]][0]].muscle!=EX[X[a[k+1]][0]].muscle)out.push([a[k],a[k+1]]);return out}
 const warmList=()=>{const today=X.flatMap((x,i)=>AREAS[pat(i)]||[]);return WARMUPS.filter(w=>(P.gear=='band'||!/Band/.test(w[0]))&&w[2].some(a=>today.includes(a))).slice(0,P.exp=='new'?3:6).map(w=>`<p>${w[0]}: ${w[1]}</p>`).join('')};
 function warm(i){if(i>1||S[i].sets.length)return '';const n=X[i][0],w=+S[i].w;let ramp='';
 if(!/push-up|band|bodyweight|assisted|pull-up/i.test(n)&&COMPOUND.includes(pat(i))){const heavy=+X[i][2].split('–')[1]<=6,f=q=>w&&!(BARBELL.test(n)&&w<=barFor(n))?Math.max(BARBELL.test(n)?barFor(n):5,Math.round(w*q/5)*5)+' lb':Math.round(q*100)+'% of your working weight';
-ramp='<p><b>Ramp-up sets</b></p>'+(heavy?[[8,.5],[5,.7],[2,.85]]:[[8,.5],[4,.75]]).map(([r,q])=>`<p>${r} easy reps: ${f(q)}</p>`).join('')+'<p>No need to log these.</p>'}
+ramp='<p><b>Ramp-up sets</b></p>'+(heavy?[[8,.5],[5,.7],[2,.85]]:[[8,.5],[4,.75]]).map(([r,q])=>`<p>Do ${r} easy reps with ${f(q)}.</p>`).join('')+'<p>You don’t have to log these.</p>'}
 const moves=i?'':warmList();return moves||ramp?`<details open><summary>Warm up first</summary>${moves}${ramp}</details>`:''}
 
 
@@ -83,13 +83,13 @@ function drawWorkout(){const n=S.reduce((a,s)=>a+s.sets.length,0),N=X.length;
 $('#bar').innerHTML=X.map((x,j)=>`<i class="${S[j].sets.length>=x[1]?'on':''}"></i>`).join('');
 let v,nx;
 if(p==0){v=`<p>${NOW.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p><h1>${title(NAME)}</h1><p>${N} exercises, ${total} sets${PL.minutes?' · about '+PL.minutes+' min':''}</p>${[['Warm up',[]],...groups()].map(([t,g])=>`<section class="ex" style="padding:10px 14px;margin:10px 0 0"><b>${t}</b>${g.length?g.map(j=>`<div style="display:flex;justify-content:space-between;gap:12px;padding-top:6px"><span>${X[j][0]}</span><span style="white-space:nowrap;color:var(--dim)">${isCardio(X[j][0])?X[j][3]+' min':X[j][1]+' × '+X[j][2]}</span></div>`).join(''):warmList()}</section>`).join('')}${n?`<button id="reset">${sure?'Tap again to erase today':'Start today over'}</button>`:''}`;nx='Start workout'}
-else if(p>N){v=`<h1>Done for today</h1><p>${n} of ${total} sets. Next: ${title(NEXT)}.</p>`+X.map((x,j)=>`<div class="row"><span>${x[0]}</span><span>${S[j].sets.map(t=>(t.w||0)+'×'+t.r).join(', ')||'skipped'}</span></div>`).join('')+'<button class="main" id="copy">Copy results</button><textarea id="out" hidden rows="9" style="width:100%"></textarea>'}
+else if(p>N){v=`<h1>Done for today</h1><p>${n} of ${total} sets. Your next workout is ${title(NEXT)}.</p>`+X.map((x,j)=>`<div class="row"><span>${x[0]}</span><span>${S[j].sets.map(t=>(t.w||0)+'×'+t.r).join(', ')||'skipped'}</span></div>`).join('')+'<button class="main" id="copy">Copy results</button><textarea id="out" hidden rows="9" style="width:100%"></textarea>'}
 else{const i=p-1,x=X[i],s=S[i],full=s.sets.length>=x[1],last=s.sets[s.sets.length-1];
 v=`<p>Exercise ${p} of ${N}</p><h1>${x[0]}</h1><p>${isCardio(x[0])?X[i][3]+' minutes, steady pace':x[1]+' sets of '+x[2]+(EX[x[0]]&&EX[x[0]].unit=='seconds'?' seconds':' reps. Leave 2–3 in the tank')}</p>${L[x[0]]&&L[x[0]].day!=DAY?`<p>Last time: ${L[x[0]].t}</p>`:!s.w&&!s.sets.length&&!isCardio(x[0])?'<p>Start light. You can go up.</p>':''}<p style="margin-top:8px"><b>Works:</b> ${M[i][0].toLowerCase()}</p>
 <details><summary>How to do it</summary><p>${CUE[i]}</p><p><a target="_blank" rel="noopener" href="${VIDEOS[x[0]]||'https://www.youtube.com/results?search_query='+encodeURIComponent(x[0]+' proper form')}">${VIDEOS[x[0]]?'Watch how to do it':'Search YouTube'}</a></p></details>${warm(i)}
 ${last?`<p role="status"><b>Coach:</b> Set ${s.sets.length} saved${isCardio(x[0])?', '+last.r+' min':', '+(last.w||0)+(isDB(x[0])&&!oneDB(x[0])?' lb each × ':' lb × ')+last.r}. ${full?'All sets done.':coach(i)}</p>${!full&&+last.w&&+s.w==+last.w&&nudge(i)==(x[0]==HELP?1:-1)?`<button class="main" data-use="${i},${Math.max(0,+last.w+nudge(i)*inc(x[0]))}">Use ${Math.max(0,+last.w+nudge(i)*inc(x[0]))} lb</button>`:''}`:''}
-${!hurt[i]&&HURT[x[0]]&&!full?`<p role="alert">This hurt last time. Still sore? Swap it.</p><button data-ok="${i}">No, it feels fine</button>`:''}
-${hurt[i]?'<p role="alert"><b>Stop this one.</b> Sharp pain or swelling? See a doctor. Chest pain, fainting or unusual breathlessness? Stop and call emergency services.</p>':full?'':isCardio(x[0])?step(i,'r','Minutes done')+`<button class="main" data-l="${i},2">Done</button>`:weightRows(i)+step(i,'r',EX[x[0]]&&EX[x[0]].unit=='seconds'?'Seconds held':'Reps done')+`<p class="ask" style="margin:8px 0">${EX[x[0]].unit=='seconds'?'How did that feel?':'How many more could you have done?'}</p><div class="four">${(EX[x[0]].unit=='seconds'?[[3,'Easy'],[2,'Solid'],[0,'Hard']]:[[0,0],[1,1],[2,2],[3,'3+']]).map(([k,t])=>`<button data-l="${i},${k}">${t}</button>`).join('')}</div><button data-h="${i}">Something hurts</button>`}
+${!hurt[i]&&HURT[x[0]]&&!full?`<p role="alert">This one hurt last time. If it’s still sore, swap it.</p><button data-ok="${i}">No, it feels fine</button>`:''}
+${hurt[i]?'<p role="alert"><b>Stop this exercise.</b> Sharp pain or swelling? See a doctor. Chest pain, fainting or unusual breathlessness? Stop and call emergency services.</p>':full?'':isCardio(x[0])?step(i,'r','Minutes done')+`<button class="main" data-l="${i},2">Done</button>`:weightRows(i)+step(i,'r',EX[x[0]]&&EX[x[0]].unit=='seconds'?'Seconds held':'Reps done')+`<p class="ask" style="margin:8px 0">${EX[x[0]].unit=='seconds'?'How did that feel?':'How many more reps could you have done?'}</p><div class="four">${(EX[x[0]].unit=='seconds'?[[3,'Easy'],[2,'Solid'],[0,'Hard']]:[[0,0],[1,1],[2,2],[3,'3+']]).map(([k,t])=>`<button data-l="${i},${k}">${t}</button>`).join('')}</div><button data-h="${i}">Something hurts</button>`}
 ${s.sets.length?`<button data-u="${i}">Undo last set</button>`:''}`;nx=p==N?'Finish workout':full?'Next exercise':'Skip for now'}
 $('#view').innerHTML=v;
 $('#nav').innerHTML=(p?'<button class="back" data-go="-1">Back</button>':'')+(nx?`<button class="main" data-go="1">${nx}</button>`:'')}

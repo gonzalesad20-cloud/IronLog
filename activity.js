@@ -20,14 +20,14 @@ if(!done.length)return {day:1,rest:false};
 const d=done[done.length-1],h=H[d],slot=slotOf(h.workout||(h.plan=='L'?'Lower A':'Upper A'),done.length-1);
 const next=(slot+1)%k,gap=(nums[next]-nums[slot]+7)%7,since=Math.round((Date.parse(DAY)-Date.parse(d))/864e5);
 return since<gap&&!S.some(s=>s.sets.length)?{day:(nums[slot]-1+since)%7+1,rest:true}:{day:nums[next],rest:false}}
-function advice(){if(trained(DAY))return ['Trained today','Nice work. Eat and sleep well.'];
-if(cycle().rest)return ['Rest day','Rest is part of the plan. A walk is fine.'];
-if(P.exp=='new'&&trained(dayAt(1)))return ['Take a rest day','Leave a day between workouts.'];
+function advice(){if(trained(DAY))return ['Trained today','Eat and sleep well so you recover.'];
+if(cycle().rest)return ['Rest day','It’s a rest day. A walk is fine if you want to move.'];
+if(P.exp=='new'&&trained(dayAt(1)))return ['Take a rest day','Rest a day between workouts while you’re starting out.'];
 let row=0;while(row<7&&trained(dayAt(row+1)))row++;const week=[1,2,3,4,5,6].filter(k=>trained(dayAt(k))).length;
 const hard=A.filter(a=>a.date==dayAt(1)&&(a.effort==3||a.min>=90));
-if(!['5','6','own'].includes(P.days)&&(row>=3||week>=5))return ['Take a rest day',`${row>=3?row+' days in a row':week+' of the last 6 days'}. Rest, or take an easy walk.`];
-if(!LOW&&hard.some(a=>a.type=='Rock climbing'))return ['Easy day suggested','Yesterday’s climb hit your back. Go lighter on pulls.'];
-if(LOW&&hard.some(a=>a.type=='Running'||a.type=='Cycling'))return ['Easy day suggested','Hard legs yesterday. Go lighter today.'];
+if(!['5','6','own'].includes(P.days)&&(row>=3||week>=5))return ['Take a rest day',`You’ve trained ${row>=3?row+' days in a row':week+' of the last 6 days'}, so rest or take an easy walk.`];
+if(!LOW&&hard.some(a=>a.type=='Rock climbing'))return ['Easy day suggested','Your climb worked your back, so go lighter on rows and pulldowns.'];
+if(LOW&&hard.some(a=>a.type=='Running'||a.type=='Cycling'))return ['Easy day suggested','You worked your legs hard yesterday, so go lighter today.'];
 if(hard.length&&row>=2)return ['Easy day suggested','Yesterday was hard. An easy walk is plenty.'];
 const big=n=>EX[n].muscle.replace('Upper chest','Chest'),y=H[dayAt(1)];
 if(y){const hit=new Set(Object.keys(y.ex).filter(n=>EX[n]&&!isCardio(n)&&y.ex[n].length>=2).map(big));
@@ -45,7 +45,7 @@ if(dash){const mine=[...A].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10)
 const html=btn('ac','Add a walk, run or ride')+field('Body weight (lb), for calorie estimates',`<input id="wt" inputmode="decimal" value="${WT||''}">`)+card('Recent activities',mine.map(a=>line(`${a.type}, ${nice(a.date)}<br><small>${a.min} min${a.dist?', '+a.dist+' mi':''}${actCal(a)?', about '+actCal(a)+' cal':''}</small>`,`<button data-del="${a.id}">${gone==a.id?'Tap to confirm':'Delete'}</button>`)).join('')||'<p>None yet.</p>');
 const bk=$('#bk');bk?bk.insertAdjacentHTML('beforebegin',html):v.insertAdjacentHTML('beforeend',html)}
 else if(home){const[t,b]=advice();v.firstElementChild.insertAdjacentHTML('beforeend',card(t,`<p>${b}</p>`)+btn('ac','Add a walk, run or ride',1))}
-else if(over){const c=liftCal();v.firstElementChild.insertAdjacentHTML('beforeend',`<p style="text-align:center">${c?'Estimated burn: about '+c+' calories':WT?'':'Add your body weight on the dashboard to see calories.'}</p>`)}
+else if(over){const c=liftCal();v.firstElementChild.insertAdjacentHTML('beforeend',`<p style="text-align:center">${c?'Estimated burn: about '+c+' calories':WT?'':'Add your body weight on Progress to see calories.'}</p>`)}
 else if(p){const i=p-1,q=PAIRS.find(q=>q.includes(i)),h=v.querySelector('h1');if(q&&h)h.insertAdjacentHTML('afterend',`<p>${SS?'Take turns with '+X[q[0]+q[1]-i][0]+'.':'Straight sets.'}</p><button id="ssw" style="color:var(--blue);font-weight:600">${SS?'Unpair supersets':'Use supersets'}</button>`)}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.id,d=b.dataset;
 if(d.l){const now=Date.now(),t=rd('ironlog-time-'+DAY,{a:now});t.b=now;wr('ironlog-time-'+DAY,t);
