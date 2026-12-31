@@ -5,7 +5,7 @@ The one list of open action items. Add new ones here. When one is done, remove i
 Checked against `main` at commit cfcdea4 (December 28, 2026), plus the December 29 layout changes waiting for upload.. No pull requests exist.
 
 ## Now
-- [ ] Upload the new layout files to the repo.
+- [ ] Upload the latest layout files to the repo.
 - [ ] Back up app data, then upload the files in `IronLog-fixes.zip` in one commit.
 - [ ] Test on a real iPhone: install, offline use, a full workout, backup and restore.
 
@@ -30,6 +30,7 @@ Starter plan gaps (delts, arms, calves) are expected. Keep new lifters' sessions
 - [ ] Decide whether weight-loss users should see calories burned. On hold.
 
 ## Later
+- [ ] Audit ideas not built yet: warm-up checkoffs, calories off by default.
 - [ ] Pick and approve form videos, then add the links to `VIDEOS` in `data.js`.
 - [ ] Weight trend over time.
 - [ ] Online sync outside claude.ai.

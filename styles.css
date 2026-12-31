@@ -90,3 +90,19 @@ body{padding-bottom:6px}main{flex:1 1 auto}
 .top>div,.top>h1{min-width:0;flex:1}.top h1{font-size:26px;overflow-wrap:anywhere}#more,#gear{flex:0 0 44px}
 #view .ex details{margin:0;padding:0}#view .ex .row{padding:2px 0}#view .ex .line,#view .ex summary{min-height:44px}#view .dots{margin:6px 0}
 @media(max-height:700px){#view svg[viewBox="0 0 240 250"]{max-width:116px!important;margin-top:4px!important}.top h1{font-size:22px}.dots i{width:28px;height:28px;line-height:28px}#view .ex{padding-top:8px!important;padding-bottom:6px!important;margin-top:6px}#view .ex .row{gap:8px}#view .ex .row small{line-height:1.1}}
+
+/* Round 2: labels, rows you can see are tappable */
+input[data-aim]{color:var(--dim)!important;opacity:.6}.setno{text-align:center;margin:-4px 0 6px;font-size:14px}button.text.cap{font-size:14px;margin:0 auto}
+summary::after{content:'›';margin-left:auto;color:var(--blue);font-size:22px}details[open]>summary::after{transform:rotate(90deg)}
+.liftrow{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border-top:1px solid var(--line);min-height:48px}.liftrow span{font-weight:600}.liftrow small{display:block;font-weight:400;color:var(--dim)}.liftrow b{color:var(--blue);font-size:22px}
+.dots i.today{outline:2px solid var(--ink);outline-offset:1px}.dots i:not(.on){color:var(--dim)}
+button.text.back-top{margin:0;text-align:left;align-self:flex-start;flex-shrink:0}[data-dot]{cursor:pointer}
+#sheet details{margin:0;border-radius:0;border-bottom:1px solid var(--line);background:none;padding:0 6px}#sheet .ex{margin:0;padding:0}#sheet .row{padding:6px}
+.rows>*{display:flex;align-items:center;width:100%;min-height:52px;margin:0!important;border:0;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:none!important;color:var(--ink)!important;text-align:left;font-weight:600}.rows>p{min-height:0;border:0!important;font-weight:400;font-size:14px;color:var(--dim)!important}
+.rows label.file{position:relative}.rows label.file input{position:absolute;inset:0;opacity:0;width:100%}
+#rest{background:var(--bg)}
+#view button.text.cap#more{font-size:14px;flex:0 0 auto}
+.rows label:not(.file){flex-direction:column;align-items:flex-start;padding:8px 0}
+.plan small{display:block;font-weight:400;font-size:14px;color:var(--dim)}.plan div{padding:6px 0}#nextset{color:var(--ink);font-size:30px;font-weight:700}#nextset[hidden]{display:none}
+@media(max-height:700px){#rest{gap:10px;padding:12px 24px}#rest>div{width:200px!important}#clock{font-size:56px}#nextset{font-size:24px}#coach{font-size:16px}}
+#view .ex .row>span+span{white-space:nowrap}

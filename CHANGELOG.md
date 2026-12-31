@@ -1,5 +1,10 @@
 # IronLog changelog
 
+## December 30, 2026
+- Next set on the rest screen, "What changed" after a workout, last time on Today
+- Lift charts on Progress, one lift at a time; chart removed from Today
+- Clearer labels, units and tap targets; early finish can resume; +30 sec rest
+
 ## December 29, 2026
 - Layout from the mobile audit: Today, Progress and Log tabs; a one-job workout screen with a ⋯ menu; warm-up as its own step; one Log screen
 
