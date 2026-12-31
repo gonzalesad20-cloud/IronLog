@@ -51,7 +51,7 @@ const bar=q('[data-bar]');if(bar){const r=bar.closest('.row');r.querySelector('s
 const keep=[...v.querySelectorAll('[role=alert],[data-ok],[data-use]')],undo=q('[data-u]'),four=q('.four'),ask=q('.ask'),done=q('[data-l]')&&isCardio(n)?q('[data-l]'):null;
 const reps=[...v.querySelectorAll('.row')].find(r=>r.querySelector('[data-k="r"],[data-a$=",r,1"]'));
 const stepper=(k,label,ph)=>`<div class="hero-step"><button data-a="${i},${k},-1" aria-label="Less ${label}">−</button><input class="big" inputmode="decimal" data-i="${i}" data-k="${k}" aria-label="${label}" placeholder="${ph}" value="${+s[k]?s[k]:''}"${k=='r'&&!touched[i+':'+count]?' data-aim':''}><button data-a="${i},${k},1" aria-label="More ${label}">+</button></div>`;
-const barCap=w=>{const b=barFor(n);return w<=b?(prior?b+' lb bar, no plates':'This is the empty bar. Add plates if you need them.'):b+' lb bar and '+(w-b)/2+' lb on each side'};
+const barCap=w=>{const b=barFor(n);return w<=b?(prior?b+' lb bar, no plates':'Empty bar. Add plates as needed.'):b+' lb bar and '+(w-b)/2+' lb on each side'};
 if(reps){const t=!!touched[i+':'+count],lab=reps.querySelector('span');lab.textContent=t?(timed?'Seconds':'Reps'):timed?'Suggested seconds':'Suggested reps';if(!t)reps.querySelector('input').dataset.aim=''}
 panel.replaceChildren(...(sheet?extra:[]));if(sheet){panel.insertAdjacentHTML('beforeend','<button id="shut">Close</button>');const how=[...panel.querySelectorAll('details')].find(d=>/How to/.test(d.textContent)),works=[...panel.children].find(e=>e.textContent.startsWith('Works:'));if(how&&works)how.append(works);
 const warmup=[...panel.querySelectorAll('details')].find(d=>/Warm up/.test(d.textContent));if(warmup)warmup.querySelector('summary').textContent='Warm up';panel.querySelectorAll('button').forEach(b=>b.removeAttribute('style'))}
@@ -61,7 +61,7 @@ if(!full&&!hurt[i]){
 if(isCardio(n)){v.insertAdjacentHTML('beforeend',`<p>${x[3]} minutes, steady pace</p>`);if(reps)v.append(reps);if(done){done.textContent='Done';v.append(done)}}
 else{v.insertAdjacentHTML('beforeend',weighted?stepper('w','weight','Set weight')+(BARBELL.test(n)?`<button class="text cap" id="more">${barCap(+s.w||0)} ›</button>`:`<p class="cap">${caption(n,+s.w||0)}</p>`):stepper('r',timed?'seconds':'reps','0')+`<p class="cap">${timed?'seconds':'reps'}</p>`);
 if(weighted&&reps)v.append(reps);
-if(ask&&four){ask.textContent=timed?'How did it feel? Tap to save.':'How many more reps could you have done? Tap to save.';v.append(ask,four)}}}
+if(ask&&four){ask.textContent=timed?'How did it feel? Tap to save.':'How many more could you do? Tap to save.';v.append(ask,four)}}}
 else v.insertAdjacentHTML('beforeend',`<p class="aim">${full?'All sets done':'Skipped for today'}</p>`);
 if(undo){undo.textContent='Undo last set';v.append(undo)}
 const next=nav.querySelector('.main');if(next&&!full&&!hurt[i]){next.className='text';next.textContent=p==X.length?'Finish':'Skip exercise'}}
@@ -98,7 +98,7 @@ const keepers=['#wt','#bk','#rs','#prof','#mix'].map(q=>v.querySelector(q)).filt
 const back='<button class="text back-top" id="unsub">‹ Progress</button>';
 if(gear){v.innerHTML=back+'<h1>Settings</h1><div class="rows"></div>';const r=v.querySelector('.rows');r.append(...keepers);
 const rs=r.querySelector('#rs');if(rs){const l=rs.closest('label');l.className='file';l.replaceChildren('Restore backup',rs)}
-const mix=r.querySelector('#mix');if(mix)mix.insertAdjacentHTML('afterend','<p>Your next workout will swap some smaller lifts.</p>');
+const mix=r.querySelector('#mix');if(mix)mix.insertAdjacentHTML('afterend','<p>Changes some smaller lifts next time.</p>');
 r.querySelectorAll('button').forEach(b=>b.removeAttribute('style'));v.insertAdjacentHTML('beforeend',`<p id="sync">${note}</p>`)}
 else if(allHist){const month=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}),all=recent();
 v.innerHTML=back+'<h1>All history</h1>'+all.map((r,k)=>(k&&month(all[k-1].d)==month(r.d)?'':`<p><b>${month(r.d)}</b></p>`)+r.h).join('')}
@@ -106,10 +106,11 @@ else if(lift){v.innerHTML=liftScreen()}
 else v.innerHTML=dashboard()}
 
 layers.push(()=>{const v=$('#view'),nav=$('#nav'),tabs=$('#tabs');nav.classList.remove('homenav');
+if(building||step_>=0){if(building||step_||PR){v.insertAdjacentHTML('afterbegin','<button class="text back-top" id="obk">‹ Back</button>')}}
 const inWorkout=!home&&!dash&&!past&&!acting&&!jl&&!building&&step_<0&&p>0&&p<=X.length;
 if(!inWorkout){sheet=false;panel.replaceChildren();$('#coach').textContent=''}
 let tab='';
-if(step_>=0){nav.innerHTML=step_?'<button class="back" id="obk">Back</button>':''}
+if(step_>=0){nav.innerHTML=''}
 else if(past||acting){tab='log';$('#bar').hidden=true;v.querySelector('h1').textContent='Add past training';
 v.querySelector('h1').insertAdjacentHTML('afterend',`<div class="toggle"><button id="loglift" aria-pressed="${!acting}">Lifting</button><button id="logact" aria-pressed="${acting}">Activity</button></div>`);
 [...v.querySelectorAll('p')].filter(e=>e.textContent=='One exercise at a time.').forEach(e=>e.remove());nav.querySelectorAll('#px,#acx').forEach(e=>e.remove())}
@@ -118,7 +119,7 @@ else if(dash){tab='progress';progressScreen(v,nav)}
 else if(home){tab='today';today(v,nav)}
 else if(inWorkout){$('#bar').hidden=true;workout(v,nav)}
 else if(p==0){$('#bar').hidden=true;const h=nav.querySelector('#home');if(h)h.textContent='‹ Today';v.querySelectorAll('.plan span+span,section span+span').forEach(e=>{const n=e.previousElementSibling.textContent;if(secs(n)&&!/sec/.test(e.textContent))e.textContent+=' sec'})}
-else{const s=v.querySelector('svg[viewBox="0 0 240 250"]');if(s)s.style.maxWidth='170px';[...v.querySelectorAll('p')].filter(e=>e.textContent.startsWith('Add your body weight')).forEach(e=>e.remove());
+else{const s=v.querySelector('svg[viewBox="0 0 240 250"]');if(s)s.style.maxWidth='170px';[...v.querySelectorAll('p')].filter(e=>e.textContent.startsWith('Add body weight')).forEach(e=>e.remove());
 const sets=S.reduce((a,s)=>a+s.sets.length,0),h=v.querySelector('h1');if(h&&sets*2<total){h.textContent='Ended early';h.nextElementSibling.textContent=sets+' of '+total+' sets · '+title(NAME).split(' · ')[0];v.querySelectorAll('.ex').forEach(e=>{if(!e.isConnected)return;if(/^Sets done/.test(e.textContent))e.parentElement.remove();else if(/^New bests/.test(e.textContent))e.remove()});
 nav.innerHTML='<button class="back" id="home">Done</button><button class="main" id="resume">Resume</button>'}
 else{const html=review();if(html){v.querySelectorAll('.ex').forEach(e=>{if(e.isConnected&&/^New bests/.test(e.textContent))e.remove()});const map_=v.querySelector('svg[viewBox="0 0 240 250"]');map_?map_.insertAdjacentHTML('beforebegin',html):v.insertAdjacentHTML('beforeend',html)}}}
@@ -143,10 +144,20 @@ else if(d.s!==undefined||d.h!==undefined||d.go)sheet=false;
 else if(id=='warmed')warmed=DAY;
 else if(id=='gear')gear=true;else if(id=='allh'){allHist=true;$('#view').scrollTop=0}else if(id=='unsub')gear=allHist=false;
 else if(id=='prof')gear=false;
-else if(id=='obk')step_--;
+else if(id=='obk'){if(building){building=false;step_=Q.length-1}else step_--}
 else if(id=='full'){if(!SHORT)return;localStorage.removeItem(KEY+'-short');['','-p'].forEach(k=>localStorage.removeItem(KEY+k));location.reload();return}
 else if(d.pick===undefined&&d.fav===undefined&&d.forever===undefined&&!d.a&&!d.del&&id!='ssw')return;
 draw()});
 document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.dot;if(k!==undefined){dot=+k;draw()}});
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.k=='r'){touched[d.i+':'+S[d.i].sets.length]=1;delete e.target.dataset.aim}});
 draw();
+
+// Scale the whole app to the screen width and the phone's text size. 390 px at default text = 1
+function fit(){const ios=CSS.supports('-webkit-touch-callout','none'),t=document.createElement('p');
+t.style.cssText=(ios?'font:-apple-system-body':'font-size:medium')+';position:absolute;visibility:hidden';document.documentElement.append(t);
+const text=parseFloat(getComputedStyle(t).fontSize)/(ios?17:16)||1;t.remove();
+const w=innerWidth,size=Math.min(1.2,Math.max(.82,Math.min(w,480)/390)),z=Math.min(size*Math.min(1.35,Math.max(.9,text)),Math.max(.82,w/300));
+document.body.style.zoom=Math.round(z*100)/100;fade()}
+let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!=wide){wide=innerWidth;fit()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fit()});
+fit();

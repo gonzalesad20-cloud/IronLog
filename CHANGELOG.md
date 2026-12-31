@@ -1,6 +1,9 @@
 # IronLog changelog
 
 ## December 31, 2026
+- Shorter messages from the round 2 language audit
+- Back button at the top of every setup screen
+- The app scales with screen width and the phone’s text size
 - Wording from the language audit: full-sentence advice, one name for each thing
 - Fixed the clipped circle around today on Progress
 

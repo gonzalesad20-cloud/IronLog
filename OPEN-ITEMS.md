@@ -26,7 +26,7 @@ These remain after the upload.
 Starter plan gaps (delts, arms, calves) are expected. Keep new lifters' sessions short.
 
 ## Screens and wording
-- [ ] Language audit: confirm the new text for “Build up slowly. Brisk walks count.” (the audit lists “Delete”, so it was left as is).
+- [ ] Check scaling on a real iPhone at small, default and large text sizes.
 - [ ] Read every screen on the phone and fix any wording that still sounds stiff.
 - [ ] Decide whether weight-loss users should see calories burned. On hold.
 

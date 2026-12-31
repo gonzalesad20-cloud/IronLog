@@ -14,7 +14,7 @@ const REPS=X.map(x=>[x[2],x[3]]),OWN={'Push-up':['8–20',12],'Incline push-up':
 function swap(i,n){X[i][0]=n;const g=n==PLAN[i]?REPS[i]:(/push-up|band|bodyweight|side-lying|pull-up/i.test(n)&&OWN[n])||(/band|side-lying/i.test(n)?['12–20',15]:REPS[i]);let[rg,mid]=g;
 if(EX[n]&&EX[PLAN[i]]&&EX[n].unit!=EX[PLAN[i]].unit){rg=EX[n].reps.join('–');mid=Math.round((EX[n].reps[0]+EX[n].reps[1])/2)}
 if(P.exp=='new'&&EX[n]&&EX[n].unit=='reps'){const[lo,hi]=rg.split('–').map(Number),a=Math.max(lo,8),b=Math.max(hi||lo,12);rg=a+'–'+b;mid=Math.round((a+b)/2)}
-X[i][2]=rg;X[i][3]=mid;if(!S[i].sets.length)S[i].r=mid;CUE[i]=n==PLAN[i]?PCUE[i]:EX[n]?EX[n].cue:'This trains the same area as the planned lift. Watch a video before your first set.';if(!S[i].sets.length)S[i].w=L[n]?L[n].w:''}
+X[i][2]=rg;X[i][3]=mid;if(!S[i].sets.length)S[i].r=mid;CUE[i]=n==PLAN[i]?PCUE[i]:EX[n]?EX[n].cue:'Same muscles. Watch a video first.';if(!S[i].sets.length)S[i].w=L[n]?L[n].w:''}
 
 
 

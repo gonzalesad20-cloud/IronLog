@@ -106,3 +106,6 @@ button.text.back-top{margin:0;text-align:left;align-self:flex-start;flex-shrink:
 .plan small{display:block;font-weight:400;font-size:14px;color:var(--dim)}.plan div{padding:6px 0}#nextset{color:var(--ink);font-size:30px;font-weight:700}#nextset[hidden]{display:none}
 @media(max-height:700px){#rest{gap:10px;padding:12px 24px}#rest>div{width:200px!important}#clock{font-size:56px}#nextset{font-size:24px}#coach{font-size:16px}}
 #view .ex .row>span+span{white-space:nowrap}
+
+/* Large text: a stepper moves to its own line instead of being cut off */
+.row:has(>.step){flex-wrap:wrap;column-gap:8px}.row>.step{margin-left:auto}
