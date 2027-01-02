@@ -109,3 +109,10 @@ button.text.back-top{margin:0;text-align:left;align-self:flex-start;flex-shrink:
 
 /* Large text: a stepper moves to its own line instead of being cut off */
 .row:has(>.step){flex-wrap:wrap;column-gap:8px}.row>.step{margin-left:auto}
+
+#view .ramp{text-align:center;margin:4px 0}
+.dots i{margin:0 auto 5px}
+@media(max-height:700px){#view .segs{margin-top:4px}#view .setno,#view .ramp{margin:0;font-size:14px}#view .hero-step{margin:0}#view .cap{min-height:32px;margin:0}#view .ask{margin:4px 0}}
+/* Completed days: green with a check mark */
+:root{--done:#1a7f37}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--done:#4ac26b}}:root[data-theme=dark]{--done:#4ac26b}
+#view .dots i.on{background:var(--done);color:var(--on);font-size:18px;font-weight:700}

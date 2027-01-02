@@ -36,6 +36,7 @@ Starter plan gaps (delts, arms, calves) are expected. Keep new lifters' sessions
 - [ ] Weight trend over time.
 - [ ] Online sync outside claude.ai.
 - [ ] AI-built workouts from your last session.
+- [ ] Lowest priority: Spotify music (playlist player or sign-in).
 
 ## Working rule
 Check program decisions against current research. If it disagrees, follow the research.

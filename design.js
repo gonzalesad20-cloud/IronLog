@@ -36,9 +36,21 @@ const next=ready?'try '+Math.max(0,help?w-u:w+u)+' '+unit(n,w):sets.length<x[1]?
 return{good,h:line(esc(n)+'<br><small>Next time, '+next+'</small>',setText(n,now.top)+'<br><small>'+diff+'</small>')}}).filter(Boolean).sort((a,b)=>b.good-a.good);
 return rows.length?card('What changed',rows.slice(0,3).map(r=>r.h).join('')+(rows.length>3?`<details><summary>See all ${rows.length}</summary>${rows.slice(3).map(r=>r.h).join('')}</details>`:'')):''}
 
+// Lighter sets before the first lifts, on one line
+const rampText=i=>[...warm(i).matchAll(/Do (\d+) easy reps with (.*?)\.<\/p>/g)].map(([,r,w])=>r+' × '+w.replace(/(\d+)% of your working weight/,(m,q)=>q<60?'light':q<80?'medium':'heavy')).join(' · ').replace(/ lb(?= ·)/g,'');
+let capText=null;
+// Shrink a number until it fits its box
+const ruler=document.createElement('canvas').getContext('2d');
+function fitText(){document.querySelectorAll('#view input:not([type]),#view input[inputmode],#sheet input[inputmode]').forEach(e=>{e.style.fontSize='';if(!e.value||!e.clientWidth)return;const c=getComputedStyle(e),size=parseFloat(c.fontSize);ruler.font=c.fontWeight+' '+size+'px '+c.fontFamily;const w=ruler.measureText(e.value).width,room=e.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)-10;if(w>room)e.style.fontSize=Math.floor(size*room/w)+'px'})}
+document.addEventListener('input',e=>{if(!e.target.matches('input'))return;fitText();const c=$('#view button.cap');if(c&&capText&&e.target.dataset.k=='w')c.textContent=capText(+e.target.value||0)+' ›';
+const r=$('#view .ramp span');if(r&&e.target.dataset.k=='w')r.textContent=rampText(p-1)});
+// Back returns to the exercise you just came from, which supersets make different from the one above it in the list
+let trail=[],at=0,backing=false;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.go!='-1'||home||p<1||p>X.length)return;
+if(trail.length){const to=trail.pop();backing=to!=p;p=to+1}else if(p==1&&warmed==DAY&&!S[0].sets.length){warmed='';p=2}},true);
 function workout(v,nav){
 const i=p-1,x=X[i],n=x[0],s=S[i],h=v.querySelector('h1');if(!h)return;
-if(p==1&&!s.sets.length&&warmed!=DAY&&!isCardio(n)){const d=document.createElement('div');d.innerHTML=warm(0);const box=d.querySelector('details');if(box){box.querySelector('summary').remove();box.innerHTML=box.innerHTML.replace(/(\d+)% of your working weight/g,(m,q)=>q<60?'a light weight':'a medium weight');v.innerHTML='<h1>Warm up</h1><div class="ex warm">'+box.innerHTML+'</div>';nav.innerHTML='<button class="back" data-go="-1">Back</button><button class="main" id="warmed">Start first lift</button>';return}}
+if(p==1&&!s.sets.length&&warmed!=DAY&&!isCardio(n)&&warmList()){v.innerHTML='<h1>Warm up</h1><p>Do these before your first lift.</p><div class="ex warm">'+warmList()+'</div>';nav.innerHTML='<button class="back" data-go="-1">Back</button><button class="main" id="warmed">Start first lift</button>';return}
 const q=sel=>v.querySelector(sel),count=s.sets.length,full=count>=x[1],timed=EX[n]&&EX[n].unit=='seconds',weighted=!BW.test(n)||+s.w>0;
 const old=Object.keys(H).filter(d=>d<DAY&&H[d].ex[n]).sort().pop(),prior=L[n]&&L[n].day!=DAY?L[n].t.split(', ')[0]:old?H[old].ex[n][0][0]+' × '+H[old].ex[n][0][1]:'';
 const coachLine=q('[role=status]');$('#coach').textContent=coachLine?coachLine.textContent.replace(/^Coach:\s*/,''):'';
@@ -52,10 +64,12 @@ const keep=[...v.querySelectorAll('[role=alert],[data-ok],[data-use]')],undo=q('
 const reps=[...v.querySelectorAll('.row')].find(r=>r.querySelector('[data-k="r"],[data-a$=",r,1"]'));
 const stepper=(k,label,ph)=>`<div class="hero-step"><button data-a="${i},${k},-1" aria-label="Less ${label}">−</button><input class="big" inputmode="decimal" data-i="${i}" data-k="${k}" aria-label="${label}" placeholder="${ph}" value="${+s[k]?s[k]:''}"${k=='r'&&!touched[i+':'+count]?' data-aim':''}><button data-a="${i},${k},1" aria-label="More ${label}">+</button></div>`;
 const barCap=w=>{const b=barFor(n);return w<=b?(prior?b+' lb bar, no plates':'Empty bar. Add plates as needed.'):b+' lb bar and '+(w-b)/2+' lb on each side'};
+capText=barCap;
 if(reps){const t=!!touched[i+':'+count],lab=reps.querySelector('span');lab.textContent=t?(timed?'Seconds':'Reps'):timed?'Suggested seconds':'Suggested reps';if(!t)reps.querySelector('input').dataset.aim=''}
 panel.replaceChildren(...(sheet?extra:[]));if(sheet){panel.insertAdjacentHTML('beforeend','<button id="shut">Close</button>');const how=[...panel.querySelectorAll('details')].find(d=>/How to/.test(d.textContent)),works=[...panel.children].find(e=>e.textContent.startsWith('Works:'));if(how&&works)how.append(works);
 const warmup=[...panel.querySelectorAll('details')].find(d=>/Warm up/.test(d.textContent));if(warmup)warmup.querySelector('summary').textContent='Warm up';panel.querySelectorAll('button').forEach(b=>b.removeAttribute('style'))}
 v.innerHTML=`<div class="top"><div><p>Exercise ${p} of ${X.length}</p><h1>${n}</h1><p>Target ${x[2]}${timed?' sec':isCardio(n)?'':' reps'}${prior?' · Last '+prior:''}</p></div><button id="more" aria-label="More: swap, how to, pain">⋯</button></div><div class="segs" role="img" aria-label="${count} of ${x[1]} sets done">${Array.from({length:x[1]},(_,k)=>`<i class="${k<count?'on':k==count?'now':''}"></i>`).join('')}</div>${full?'':`<p class="setno">Set ${count+1} of ${x[1]}</p>`}`;
+if(!count&&!hurt[i]&&rampText(i))v.insertAdjacentHTML('beforeend',`<p class="ramp"><b>Warm-up:</b> <span>${rampText(i)}</span></p>`);
 keep.forEach(e=>v.append(e));
 if(!full&&!hurt[i]){
 if(isCardio(n)){v.insertAdjacentHTML('beforeend',`<p>${x[3]} minutes, steady pace</p>`);if(reps)v.append(reps);if(done){done.textContent='Done';v.append(done)}}
@@ -85,7 +99,7 @@ function dashboard(){const days=Object.keys(H).sort(),week=days.filter(d=>ago(d)
 let win=week.length?week.length+(week.length>1?' workouts':' workout')+' this week':days.length?'No workouts this week':'No workouts yet';
 const gain=lifts.filter(s=>s.n!=HELP&&s.pts.length>1&&s.d>0&&ago(s.end.d)<7).sort((a,b)=>b.d-a.d)[0];if(gain)win=gain.n+' '+delta(gain);
 const goal=schedule(P.goal=='both'?'muscle':P.goal,P.days,P.own,P.exp=='new').nums.length;
-const dots=[6,5,4,3,2,1,0].map(k=>{const d=new Date(Date.parse(DAY)-k*864e5),key=d.toISOString().slice(0,10);return `<span><i class="${H[key]?'on':''}${k?'':' today'}">${d.getUTCDate()}</i>${d.toLocaleDateString('en-US',{weekday:'narrow',timeZone:'UTC'})}</span>`}).join('');
+const dots=[6,5,4,3,2,1,0].map(k=>{const d=new Date(Date.parse(DAY)-k*864e5),key=d.toISOString().slice(0,10);return `<span><i class="${H[key]?'on':''}${k?'':' today'}" aria-label="${d.getUTCDate()}${H[key]?', completed':''}">${H[key]?'✓':d.getUTCDate()}</i>${d.toLocaleDateString('en-US',{weekday:'narrow',timeZone:'UTC'})}</span>`}).join('');
 const item=s=>`<button class="liftrow" data-lift="${esc(s.n)}"><span>${esc(s.n)}<small>${span(s)}</small></span><b>›</b></button>`;
 const map=progress().match(/<svg viewBox="0 0 240 250"[\s\S]*?<\/svg>/)[0].replace('max-width:340px','max-width:150px');
 return `<div class="top"><h1>${esc(win)}</h1><button id="gear" aria-label="Settings">⚙</button></div><p>${week.length} of ${goal} workouts this week</p><div class="dots">${dots}</div>`
@@ -105,7 +119,8 @@ v.innerHTML=back+'<h1>All history</h1>'+all.map((r,k)=>(k&&month(all[k-1].d)==mo
 else if(lift){v.innerHTML=liftScreen()}
 else v.innerHTML=dashboard()}
 
-layers.push(()=>{const v=$('#view'),nav=$('#nav'),tabs=$('#tabs');nav.classList.remove('homenav');
+layers.push(()=>{const v=$('#view'),nav=$('#nav'),tabs=$('#tabs');
+if(p!=at){if(!backing&&at>0&&p>0&&at<=X.length)trail.push(at);if(!p)trail=[];at=p}backing=false;nav.classList.remove('homenav');
 if(building||step_>=0){if(building||step_||PR){v.insertAdjacentHTML('afterbegin','<button class="text back-top" id="obk">‹ Back</button>')}}
 const inWorkout=!home&&!dash&&!past&&!acting&&!jl&&!building&&step_<0&&p>0&&p<=X.length;
 if(!inWorkout){sheet=false;panel.replaceChildren();$('#coach').textContent=''}
@@ -124,7 +139,7 @@ const sets=S.reduce((a,s)=>a+s.sets.length,0),h=v.querySelector('h1');if(h&&sets
 nav.innerHTML='<button class="back" id="home">Done</button><button class="main" id="resume">Resume</button>'}
 else{const html=review();if(html){v.querySelectorAll('.ex').forEach(e=>{if(e.isConnected&&/^New bests/.test(e.textContent))e.remove()});const map_=v.querySelector('svg[viewBox="0 0 240 250"]');map_?map_.insertAdjacentHTML('beforebegin',html):v.insertAdjacentHTML('beforeend',html)}}}
 const nx=nextSet();$('#nextset').textContent=nx;$('#nextset').hidden=!nx;$('#sheet').hidden=!sheet;tabs.hidden=!tab;tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.id=='tab-'+tab?'page':'false'));
-fade()});
+fitText();fade()});
 // Fade the bottom edge when there is more below, so nothing looks cut off
 function fade(){const v=$('#view');v.classList.toggle('more',v.scrollHeight-v.scrollTop-v.clientHeight>4)}
 $('#view').addEventListener('scroll',fade);
@@ -157,7 +172,8 @@ function fit(){const ios=CSS.supports('-webkit-touch-callout','none'),t=document
 t.style.cssText=(ios?'font:-apple-system-body':'font-size:medium')+';position:absolute;visibility:hidden';document.documentElement.append(t);
 const text=parseFloat(getComputedStyle(t).fontSize)/(ios?17:16)||1;t.remove();
 const w=innerWidth,size=Math.min(1.2,Math.max(.82,Math.min(w,480)/390)),z=Math.min(size*Math.min(1.35,Math.max(.9,text)),Math.max(.82,w/300));
-document.body.style.zoom=Math.round(z*100)/100;fade()}
+document.body.style.zoom=Math.round(z*100)/100;fitText();fade()}
+document.fonts.ready.then(fitText);
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!=wide){wide=innerWidth;fit()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)fit()});
 fit();

@@ -1,5 +1,11 @@
 # IronLog changelog
 
+## January 1, 2027
+- Completed days show a green check mark
+- Large numbers shrink to fit their boxes
+- Back returns to the exercise you came from, including in supersets
+- The warm-up has its own screen; warm-up sets show on each main lift
+
 ## December 31, 2026
 - Shorter messages from the round 2 language audit
 - Back button at the top of every setup screen
